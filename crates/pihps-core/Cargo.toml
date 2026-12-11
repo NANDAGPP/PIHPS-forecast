@@ -1,0 +1,12 @@
+[package]
+name = "pihps-core"
+version = "0.1.0"
+description = "Shared domain types, calendar, config and synthetic data for PIHPS forecasting"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
