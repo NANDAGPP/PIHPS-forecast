@@ -29,4 +29,7 @@ pub enum CoreError {
 
     #[error(transparent)]
     Io(#[from] std::io::Error),
+
+    #[error("config is not valid TOML: {0}")]
+    Toml(#[from] toml::de::Error),
 }

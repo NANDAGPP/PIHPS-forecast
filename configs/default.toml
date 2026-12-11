@@ -1,0 +1,18 @@
+# Forecast horizons in days; one direct model is trained per horizon.
+horizons = [1, 7, 14, 28]
+
+[data]
+raw_dir = "data/raw"
+processed_path = "data/processed/prices.parquet"
+# Longest gap (calendar days) bridged by carrying the last observed price forward.
+max_ffill_days = 7
+# Series with less history than this are excluded from training.
+min_history_days = 365
+# "group" models the PIHPS group rows (e.g. Cabai Merah); "item" models sub-items.
+model_level = "group"
+commodities = ["beras", "cabai_merah", "bawang_merah", "minyak_goreng"]
+
+[outlier]
+# Hampel filter on log price: rolling median +- k * MAD over an odd window.
+window = 15
+k = 5.0
