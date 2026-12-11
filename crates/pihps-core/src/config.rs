@@ -67,7 +67,7 @@ impl Config {
         if self.data.max_ffill_days == 0 {
             return invalid("data.max_ffill_days must be at least 1".into());
         }
-        if self.outlier.window < 3 || self.outlier.window % 2 == 0 {
+        if self.outlier.window < 3 || self.outlier.window.is_multiple_of(2) {
             return invalid(format!(
                 "outlier.window must be odd and at least 3, got {}",
                 self.outlier.window
