@@ -1,5 +1,6 @@
 //! Shared domain types, calendar, configuration and synthetic test data for PIHPS forecasting.
 
+pub mod calendar;
 pub mod catalog;
 pub mod error;
 pub mod horizon;
