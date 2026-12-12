@@ -12,17 +12,16 @@ serde.workspace = true
 thiserror.workspace = true
 toml.workspace = true
 # Only for synthetic test data (feature "testutil"); production builds never compile these.
+flate2 = { workspace = true, optional = true }
 rand = { workspace = true, optional = true }
 rand_chacha = { workspace = true, optional = true }
 rand_distr = { workspace = true, optional = true }
-rust_xlsxwriter = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 
 [features]
-testutil = ["dep:rand", "dep:rand_chacha", "dep:rand_distr", "dep:rust_xlsxwriter", "dep:serde_json"]
+testutil = ["dep:flate2", "dep:rand", "dep:rand_chacha", "dep:rand_distr", "dep:serde_json"]
 
 [dev-dependencies]
-calamine.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 

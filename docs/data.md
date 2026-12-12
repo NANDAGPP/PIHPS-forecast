@@ -13,6 +13,8 @@ This project does not query the PIHPS site. It uses the raw responses stored in 
 | Contents | 21 items × 108 months = 2,268 files, 2018-01-01 to 2026-12-11, traditional markets |
 | Licence | None stated. The data is therefore not redistributed here. |
 
+`scripts/fetch_data.sh` downloads exactly this commit into `data/raw/pihps` and verifies a SHA-256 over all files.
+
 ## How the snapshot was checked
 
 | Compared with | Result |
@@ -34,3 +36,14 @@ The hand-made download covers the national average only, so the province prices 
 2. **Typos.** For example garlic in Papua Barat at 235,000 on 26 June 2020, against a usual 47,000.
 3. **Series that stop.** Nine series ended before November 2026; four of them are large red chili.
 4. **34 provinces, not 38.** The provinces created from Papua in 2022 are not reported separately.
+
+## What ingest makes of it
+
+Labels for all 21 items, one per series and calendar day between the first and last report. `cargo test -p pihps-ingest --release -- --ignored` checks these numbers against the snapshot.
+
+| Status | Days | Meaning |
+|---|---|---|
+| `observed` | 1,515,776 | A genuine report |
+| `carried_forward` | 43,764 | A holiday on which PIHPS repeated the previous price |
+| `outlier` | 5 | A typo, more than 4× away from the recent median |
+| `missing` | 713,645 | No price published, weekends included |

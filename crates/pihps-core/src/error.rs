@@ -15,6 +15,9 @@ pub enum CoreError {
     )]
     UnknownCommodity(String),
 
+    #[error("unknown PIHPS item code {0:?}; expected com_1 to com_21")]
+    UnknownItemCode(String),
+
     #[error(
         "unknown province {input:?}; use an id like \"jawa_barat\" or a name like \"Jawa Barat\""
     )]
@@ -47,10 +50,6 @@ pub enum CoreError {
     #[cfg(feature = "testutil")]
     #[error(transparent)]
     Io(#[from] std::io::Error),
-
-    #[cfg(feature = "testutil")]
-    #[error(transparent)]
-    Xlsx(#[from] rust_xlsxwriter::XlsxError),
 
     #[cfg(feature = "testutil")]
     #[error(transparent)]

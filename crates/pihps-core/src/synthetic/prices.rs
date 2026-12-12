@@ -109,19 +109,11 @@ const fn profile(
 
 /// Base prices are the PIHPS values of 3 December 2026.
 #[rustfmt::skip] // one item per line reads as a table
-static ITEM_PROFILES: [ItemProfile; 12] = [
-    profile("beras_kualitas_bawah_i",          15_000.0, 0.0, STABLE),
-    profile("beras_kualitas_bawah_ii",         14_850.0, 0.0, STABLE),
+static ITEM_PROFILES: [ItemProfile; 4] = [
     profile("beras_kualitas_medium_i",         16_750.0, 0.0, STABLE),
-    profile("beras_kualitas_medium_ii",        16_550.0, 0.0, STABLE),
-    profile("beras_kualitas_super_i",          18_100.0, 0.0, STABLE),
-    profile("beras_kualitas_super_ii",         17_550.0, 0.0, STABLE),
     profile("bawang_merah_ukuran_sedang",      39_100.0, 1.0, VOLATILE),
-    profile("cabai_merah_besar",               63_200.0, 2.0, VOLATILE),
     profile("cabai_merah_keriting",            79_200.0, 2.0, VOLATILE),
-    profile("minyak_goreng_curah",             20_250.0, 0.5, STABLE),
     profile("minyak_goreng_kemasan_bermerk_1", 24_400.0, 0.5, STABLE),
-    profile("minyak_goreng_kemasan_bermerk_2", 23_700.0, 0.5, STABLE),
 ];
 
 /// The items the model has parameters for.
@@ -196,7 +188,7 @@ pub fn generate_daily(spec: &SyntheticSpec) -> Result<Vec<DailySeries>, CoreErro
     Ok(series)
 }
 
-pub(super) fn days(start: NaiveDate, end: NaiveDate) -> impl Iterator<Item = NaiveDate> {
+fn days(start: NaiveDate, end: NaiveDate) -> impl Iterator<Item = NaiveDate> {
     start.iter_days().take_while(move |d| *d <= end)
 }
 
@@ -291,13 +283,13 @@ mod tests {
     #[test]
     fn covers_every_province_item_and_calendar_day() {
         let all = fixture_series();
-        assert_eq!(all.len(), 3 * 12);
-        assert_eq!(all[0].key.province.as_str(), "dki_jakarta");
-        assert_eq!(all[0].key.commodity.as_str(), "beras_kualitas_bawah_i");
+        assert_eq!(all.len(), 12 * 4);
+        assert_eq!(all[0].key.province.as_str(), "aceh");
+        assert_eq!(all[0].key.commodity.as_str(), "beras_kualitas_medium_i");
 
         let spec = fixture_spec().unwrap();
         let calendar: Vec<_> = days(spec.start, spec.end).collect();
-        assert_eq!(calendar.len(), 3 * 365);
+        assert_eq!(calendar.len(), 365 + 181);
         for series in &all {
             assert!(
                 series
@@ -326,7 +318,7 @@ mod tests {
     fn province_multiplier_shows_in_price_levels() {
         let all = fixture_series();
         for item in supported_items().unwrap() {
-            let ratio = mean_price(find(&all, "papua", item.as_str()))
+            let ratio = mean_price(find(&all, "aceh", item.as_str()))
                 / mean_price(find(&all, "jawa_barat", item.as_str()));
             assert!((1.15..=1.35).contains(&ratio), "{item}: {ratio}");
         }

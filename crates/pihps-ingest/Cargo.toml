@@ -1,0 +1,24 @@
+[package]
+name = "pihps-ingest"
+version = "0.1.0"
+description = "Turns the raw PIHPS snapshot into labelled daily price series"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+pihps-core.workspace = true
+chrono.workspace = true
+flate2.workspace = true
+polars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+pihps-core = { workspace = true, features = ["testutil"] }
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -2,18 +2,31 @@
 horizons = [1, 7, 14, 28]
 
 [data]
-raw_dir = "data/raw"
+# Filled by scripts/fetch_data.sh; see docs/data.md.
+raw_dir = "data/raw/pihps"
 processed_path = "data/processed/prices.parquet"
 # Longest gap (calendar days) bridged by carrying the last observed price forward. Must
 # cover the Lebaran closure, when PIHPS can go about 11 days without a price.
 max_ffill_days = 14
 # Series with less history than this are excluded from training.
 min_history_days = 365
-# "group" models the PIHPS group rows (e.g. Cabai Merah); "item" models sub-items.
-model_level = "group"
-commodities = ["beras", "cabai_merah", "bawang_merah", "minyak_goreng"]
+# The best-covered item of each commodity group.
+commodities = [
+    "beras_kualitas_medium_i",
+    "cabai_merah_keriting",
+    "bawang_merah_ukuran_sedang",
+    "minyak_goreng_kemasan_bermerk_1",
+]
 
 [outlier]
-# Hampel filter on log price: rolling median +- k * MAD over an odd window.
+# A price is a typo when it is more than max_ratio times above or below the median of the
+# previous `window` observed prices. At 4 only typos are caught; at 3, a real chili spike is.
 window = 15
-k = 5.0
+max_ratio = 4.0
+
+[holiday]
+# Since 2023 PIHPS repeats the previous prices on holidays. A day counts as one when at
+# least min_province_share of the provinces repeat every price they report. Provinces
+# reporting fewer than min_items items that day are too thin to judge.
+min_items = 10
+min_province_share = 0.5

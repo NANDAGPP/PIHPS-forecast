@@ -1,19 +1,16 @@
-//! Injects realistic data faults into a rendered table and records every one, so ingest
+//! Injects realistic data faults into a report table and records every one, so ingest
 //! tests can check that each was caught.
 
-use std::ops::Range;
+use std::ops::{Range, RangeInclusive};
 
 use chrono::NaiveDate;
 use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
-use super::layout::{RawRegionTable, group_thousands};
-use crate::{CommodityId, CoreError, ProvinceId};
+use super::reports::ReportTable;
+use crate::{CommodityId, CoreError, ProvinceId, SeriesKey};
 
-const MISSING_CELL: &str = "-";
-/// Columns left clean at each end, so a rolling window around any fault is full.
-const CLEAN_MARGIN: usize = 15;
 /// Gives up on a plan too dense for the table instead of looping forever.
 const MAX_PLACEMENT_ATTEMPTS: usize = 10_000;
 
@@ -26,9 +23,11 @@ pub enum FaultKind {
     TypoTimes10,
     /// Part of a run of consecutive missing prices.
     LongGap,
+    /// The previous price, repeated on a holiday.
+    CarriedForward,
 }
 
-/// One corrupted cell. Sorts by province, commodity, then date.
+/// One corrupted price. Sorts by province, commodity, then date.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct InjectedFault {
     pub province: ProvinceId,
@@ -37,28 +36,32 @@ pub struct InjectedFault {
     pub kind: FaultKind,
 }
 
-/// How many faults to inject into one table.
+/// Which faults to inject, and when.
 #[derive(Debug, Clone)]
 pub struct FaultPlan {
-    pub missing_cells: usize,
+    /// Faults are only placed on dates in this period.
+    pub period: RangeInclusive<NaiveDate>,
+    pub missing_prices: usize,
     pub typos: usize,
-    /// A commodity, and for how many consecutive reporting days it goes missing.
-    pub long_gap: Option<(CommodityId, usize)>,
+    /// A series, and for how many consecutive weekdays it goes missing.
+    pub long_gap: Option<(SeriesKey, usize)>,
 }
 
-/// Corrupts cells of `table` as planned and returns the faults, sorted. Separate faults of
-/// one commodity are never on adjacent days.
+/// Corrupts prices of `table` as planned and returns the faults, sorted. Separate faults
+/// of one series are never on adjacent weekdays.
 pub fn inject_faults(
-    table: &mut RawRegionTable,
+    table: &mut ReportTable,
     plan: &FaultPlan,
     seed: u64,
 ) -> Result<Vec<InjectedFault>, CoreError> {
-    let mut injector = Injector::new(table, seed)?;
-    if let Some((commodity, days)) = plan.long_gap {
-        injector.add_long_gap(commodity, days)?;
+    let mut injector = Injector::new(table, &plan.period, seed)?;
+    if let Some((series, days)) = plan.long_gap {
+        injector.add_long_gap(series, days)?;
     }
-    injector.scatter(FaultKind::Missing, plan.missing_cells)?;
-    injector.scatter(FaultKind::TypoTimes10, plan.typos)?;
+    injector.scatter(FaultKind::Missing, plan.missing_prices, |_| None)?;
+    injector.scatter(FaultKind::TypoTimes10, plan.typos, |price| {
+        Some(price * 10.0)
+    })?;
 
     let mut faults = injector.faults;
     faults.sort();
@@ -72,9 +75,7 @@ struct Cell {
 }
 
 struct Injector<'a> {
-    table: &'a mut RawRegionTable,
-    /// The commodity of each table row.
-    commodities: Vec<CommodityId>,
+    table: &'a mut ReportTable,
     /// Columns that may receive a fault.
     columns: Range<usize>,
     rng: ChaCha8Rng,
@@ -83,22 +84,21 @@ struct Injector<'a> {
 }
 
 impl<'a> Injector<'a> {
-    fn new(table: &'a mut RawRegionTable, seed: u64) -> Result<Self, CoreError> {
-        let columns = CLEAN_MARGIN..table.dates.len().saturating_sub(CLEAN_MARGIN);
-        if columns.is_empty() {
+    fn new(
+        table: &'a mut ReportTable,
+        period: &RangeInclusive<NaiveDate>,
+        seed: u64,
+    ) -> Result<Self, CoreError> {
+        let columns = table.columns(period);
+        if columns.is_empty() || table.rows.is_empty() {
             return Err(CoreError::Synthetic(format!(
-                "faults need more than {} reporting days",
-                2 * CLEAN_MARGIN
+                "no reports between {} and {}",
+                period.start(),
+                period.end()
             )));
         }
-        let commodities = table
-            .rows
-            .iter()
-            .map(|row| row.name.parse())
-            .collect::<Result<_, _>>()?;
         Ok(Self {
             table,
-            commodities,
             columns,
             rng: ChaCha8Rng::seed_from_u64(seed),
             occupied: Vec::new(),
@@ -106,12 +106,13 @@ impl<'a> Injector<'a> {
         })
     }
 
-    fn add_long_gap(&mut self, commodity: CommodityId, days: usize) -> Result<(), CoreError> {
+    fn add_long_gap(&mut self, series: SeriesKey, days: usize) -> Result<(), CoreError> {
         let row = self
-            .commodities
+            .table
+            .rows
             .iter()
-            .position(|c| *c == commodity)
-            .ok_or_else(|| CoreError::Synthetic(format!("{commodity} is not in the table")))?;
+            .position(|row| row.key == series)
+            .ok_or_else(|| CoreError::Synthetic(format!("{series:?} is not in the table")))?;
         if days > self.columns.len() {
             return Err(CoreError::Synthetic(format!(
                 "a gap of {days} days does not fit in {} columns",
@@ -122,15 +123,20 @@ impl<'a> Injector<'a> {
             .rng
             .random_range(self.columns.start..=self.columns.end - days);
         for column in first..first + days {
-            self.corrupt(Cell { row, column }, FaultKind::LongGap);
+            self.corrupt(Cell { row, column }, FaultKind::LongGap, |_| None);
         }
         Ok(())
     }
 
-    fn scatter(&mut self, kind: FaultKind, count: usize) -> Result<(), CoreError> {
+    fn scatter(
+        &mut self,
+        kind: FaultKind,
+        count: usize,
+        change: fn(f64) -> Option<f64>,
+    ) -> Result<(), CoreError> {
         for _ in 0..count {
             let cell = self.pick_isolated_cell()?;
-            self.corrupt(cell, kind);
+            self.corrupt(cell, kind, change);
         }
         Ok(())
     }
@@ -139,7 +145,7 @@ impl<'a> Injector<'a> {
     fn pick_isolated_cell(&mut self) -> Result<Cell, CoreError> {
         for _ in 0..MAX_PLACEMENT_ATTEMPTS {
             let cell = Cell {
-                row: self.rng.random_range(0..self.commodities.len()),
+                row: self.rng.random_range(0..self.table.rows.len()),
                 column: self.rng.random_range(self.columns.clone()),
             };
             let isolated = self
@@ -155,86 +161,78 @@ impl<'a> Injector<'a> {
         ))
     }
 
-    fn corrupt(&mut self, cell: Cell, kind: FaultKind) {
-        let text = &mut self.table.rows[cell.row].cells[cell.column];
-        *text = match kind {
-            FaultKind::Missing | FaultKind::LongGap => MISSING_CELL.to_owned(),
-            FaultKind::TypoTimes10 => with_extra_zero(text),
-        };
-        self.occupied.push(cell);
+    fn corrupt(&mut self, cell: Cell, kind: FaultKind, change: fn(f64) -> Option<f64>) {
+        let date = self.table.dates[cell.column];
+        let row = &mut self.table.rows[cell.row];
+        let price = &mut row.prices[cell.column];
+        *price = price.and_then(change);
         self.faults.push(InjectedFault {
-            province: self.table.province,
-            commodity: self.commodities[cell.row],
-            date: self.table.dates[cell.column],
+            province: row.key.province,
+            commodity: row.key.commodity,
+            date,
             kind,
         });
+        self.occupied.push(cell);
     }
-}
-
-/// `16,550` → `165,500`
-fn with_extra_zero(price: &str) -> String {
-    group_thousands(&(price.replace(',', "") + "0"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::synthetic::fixtures::fixture_spec;
-    use crate::synthetic::layout::{render_region, reporting_days};
     use crate::synthetic::prices::generate_daily;
 
-    fn clean_table() -> RawRegionTable {
+    fn clean_table() -> ReportTable {
         let spec = fixture_spec().unwrap();
-        let series = generate_daily(&spec).unwrap();
-        let dates = reporting_days(spec.start, spec.end);
-        render_region(&series, "jawa_barat".parse().unwrap(), &dates).unwrap()
+        ReportTable::from_daily(&generate_daily(&spec).unwrap())
+    }
+
+    fn series(commodity: &str) -> SeriesKey {
+        SeriesKey {
+            commodity: commodity.parse().unwrap(),
+            province: "jawa_barat".parse().unwrap(),
+        }
     }
 
     fn plan() -> FaultPlan {
         FaultPlan {
-            missing_cells: 5,
-            typos: 3,
-            long_gap: Some(("cabai_merah_keriting".parse().unwrap(), 12)),
+            period: "2022-06-01".parse().unwrap()..="2023-02-28".parse().unwrap(),
+            missing_prices: 15,
+            typos: 9,
+            long_gap: Some((series("cabai_merah_keriting"), 12)),
         }
     }
 
-    fn column(table: &RawRegionTable, fault: &InjectedFault) -> usize {
+    fn column(table: &ReportTable, fault: &InjectedFault) -> usize {
         table.dates.binary_search(&fault.date).unwrap()
     }
 
     #[test]
-    fn extra_zero_keeps_the_separators_right() {
-        assert_eq!(with_extra_zero("16,550"), "165,500");
-        assert_eq!(with_extra_zero("149,950"), "1,499,500");
-    }
-
-    #[test]
-    fn injects_the_planned_number_of_each_kind() {
+    fn injects_the_planned_number_of_each_kind_within_the_period() {
         let faults = inject_faults(&mut clean_table(), &plan(), 7).unwrap();
         let count = |kind| faults.iter().filter(|f| f.kind == kind).count();
-        assert_eq!(count(FaultKind::Missing), 5);
-        assert_eq!(count(FaultKind::TypoTimes10), 3);
+        assert_eq!(count(FaultKind::Missing), 15);
+        assert_eq!(count(FaultKind::TypoTimes10), 9);
         assert_eq!(count(FaultKind::LongGap), 12);
         assert!(faults.is_sorted());
+        assert!(faults.iter().all(|f| plan().period.contains(&f.date)));
     }
 
     #[test]
-    fn reported_faults_are_exactly_the_changed_cells() {
+    fn reported_faults_are_exactly_the_changed_prices() {
         let clean = clean_table();
         let mut expected = clean.clone();
         let mut corrupted = clean.clone();
         for fault in inject_faults(&mut corrupted, &plan(), 7).unwrap() {
             let column = column(&clean, &fault);
-            let name = fault.commodity.info().pihps_name;
             let row = expected
                 .rows
                 .iter_mut()
-                .find(|r| r.name.trim() == name)
+                .find(|r| (r.key.province, r.key.commodity) == (fault.province, fault.commodity))
                 .unwrap();
-            let price = row.cells[column].clone();
-            row.cells[column] = match fault.kind {
-                FaultKind::TypoTimes10 => with_extra_zero(&price),
-                FaultKind::Missing | FaultKind::LongGap => "-".to_owned(),
+            row.prices[column] = match fault.kind {
+                FaultKind::TypoTimes10 => row.prices[column].map(|p| p * 10.0),
+                _ => None,
             };
         }
         assert!(corrupted == expected);
@@ -254,37 +252,31 @@ mod tests {
         for fault in scattered {
             let neighbours = faults
                 .iter()
-                .filter(|f| f.commodity == fault.commodity)
+                .filter(|f| (f.province, f.commodity) == (fault.province, fault.commodity))
                 .filter(|f| column(&table, f).abs_diff(column(&table, fault)) <= 1);
             assert_eq!(neighbours.count(), 1, "only itself: {fault:?}");
         }
     }
 
     #[test]
-    fn both_ends_of_the_table_stay_clean() {
-        let mut table = clean_table();
-        let last = table.dates.len() - 1;
-        for fault in inject_faults(&mut table, &plan(), 7).unwrap() {
-            let column = column(&table, &fault);
-            assert!((15..=last - 15).contains(&column), "{fault:?}");
-        }
-    }
-
-    #[test]
     fn impossible_plans_are_errors() {
-        let gap = |item: &str, days| FaultPlan {
-            missing_cells: 0,
-            typos: 0,
-            long_gap: Some((item.parse().unwrap(), days)),
+        let gap = |commodity, days| FaultPlan {
+            long_gap: Some((series(commodity), days)),
+            ..plan()
         };
         let too_dense = FaultPlan {
-            missing_cells: 1_000_000,
+            missing_prices: 1_000_000,
+            ..plan()
+        };
+        let outside_the_table = FaultPlan {
+            period: "1999-01-01".parse().unwrap()..="1999-12-31".parse().unwrap(),
             ..plan()
         };
         for plan in [
             gap("gula_pasir_lokal", 12),
             gap("cabai_merah_keriting", 100_000),
             too_dense,
+            outside_the_table,
         ] {
             let result = inject_faults(&mut clean_table(), &plan, 1);
             assert!(matches!(result, Err(CoreError::Synthetic(_))), "{plan:?}");
