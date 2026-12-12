@@ -13,7 +13,7 @@ use pihps_core::{CommodityId, Config, Horizon};
 use pihps_eval::backtest::{backtest, cutoffs};
 use pihps_eval::evaluate;
 use pihps_eval::samples::Samples;
-use pihps_eval::training::fit_at;
+use pihps_eval::training::{fit_at, train_best};
 use pihps_models::ModelKind;
 use polars::prelude::{DataFrame, df};
 
@@ -138,6 +138,13 @@ fn ridge_finds_the_pattern_that_naive_misses() {
             "{quality:?}"
         );
     }
+
+    let best = results[0].best_model().unwrap();
+    let trained = train_best(&PRICES, &results, &config).unwrap();
+    assert_eq!(trained.len(), 1);
+    assert_eq!(trained[0].model.model.kind(), best.model);
+    assert_eq!(trained[0].trained_until, "2023-12-31".parse().unwrap());
+    assert_eq!(trained[0].intervals, best.latest_offsets);
 }
 
 #[test]

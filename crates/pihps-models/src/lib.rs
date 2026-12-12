@@ -3,6 +3,7 @@
 //! Every model predicts a log change: `ln(price at the target date / last price)`. A
 //! prediction of 0 is therefore the naive forecast "the price stays the same".
 
+pub mod artifact;
 pub mod error;
 pub mod matrix;
 pub mod model;

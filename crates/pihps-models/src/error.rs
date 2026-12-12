@@ -1,5 +1,7 @@
 //! What can go wrong while fitting or applying a model.
 
+use std::path::PathBuf;
+
 use polars::error::PolarsError;
 
 #[derive(Debug, thiserror::Error)]
@@ -21,6 +23,12 @@ pub enum ModelError {
 
     #[error("fitting failed: {0}")]
     Fit(String),
+
+    #[error("{}: {source}", path.display())]
+    File {
+        path: PathBuf,
+        source: std::io::Error,
+    },
 
     #[error(transparent)]
     Polars(#[from] PolarsError),

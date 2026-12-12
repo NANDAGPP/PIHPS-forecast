@@ -6,18 +6,10 @@
 
 use chrono::{Days, NaiveDate};
 use pihps_core::config::EvaluationConfig;
+use pihps_models::artifact::Offsets;
 use serde::{Deserialize, Serialize};
 
 use crate::backtest::Forecast;
-
-/// What to add to a predicted log change to get the ends of its interval.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub struct Offsets {
-    /// The share of outcomes the interval should contain, such as 0.8.
-    pub level: f64,
-    pub lower: f64,
-    pub upper: f64,
-}
 
 /// How good the intervals of one level turned out to be.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

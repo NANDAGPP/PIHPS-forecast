@@ -1,11 +1,16 @@
 //! Fits a model with only what was known on a given day.
 
 use chrono::{Days, NaiveDate};
+use pihps_core::Config;
 use pihps_core::config::ModelsConfig;
+use pihps_models::artifact::Artifact;
 use pihps_models::shrink::{Validation, best_factor};
 use pihps_models::{Model, ModelError, ModelKind, ShrunkModel};
+use polars::prelude::DataFrame;
+use rayon::prelude::*;
 
 use crate::samples::Samples;
+use crate::{EvalError, Evaluation};
 
 /// The rows whose target was already published at `cutoff`.
 ///
@@ -80,4 +85,31 @@ fn validation_rows(
             })
         })
         .collect())
+}
+
+/// Trains the models that will serve forecasts: for each evaluated commodity and horizon,
+/// the kind that did best in the evaluation, fitted on all the data there is.
+pub fn train_best(
+    prices: &DataFrame,
+    evaluations: &[Evaluation],
+    config: &Config,
+) -> Result<Vec<Artifact>, EvalError> {
+    evaluations
+        .par_iter()
+        .map(|evaluation| {
+            let (commodity, horizon) = (evaluation.commodity, evaluation.horizon);
+            let too_short = || EvalError::TooShort { commodity, horizon };
+            let samples = Samples::build(prices, commodity, horizon)?;
+            let trained_until = samples.origins.iter().max().copied();
+            let trained_until = trained_until.ok_or_else(too_short)?;
+            let best = evaluation.best_model().ok_or_else(too_short)?;
+            Ok(Artifact {
+                commodity,
+                horizon,
+                trained_until,
+                model: fit_at(&samples, trained_until, best.model, &config.models)?,
+                intervals: best.latest_offsets.clone(),
+            })
+        })
+        .collect()
 }

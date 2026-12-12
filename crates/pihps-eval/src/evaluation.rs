@@ -6,13 +6,14 @@ use chrono::NaiveDate;
 use pihps_core::calendar::{idul_fitri_offset, is_ramadan};
 use pihps_core::{CommodityId, Config, CoreError, Horizon};
 use pihps_models::ModelKind;
+use pihps_models::artifact::Offsets;
 use polars::prelude::DataFrame;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::EvalError;
 use crate::backtest::{Backtest, Forecast, backtest};
-use crate::intervals::{IntervalQuality, Offsets, interval_quality, offsets_on};
+use crate::intervals::{IntervalQuality, interval_quality, offsets_on};
 use crate::metrics::{Errors, errors, skill};
 use crate::samples::Samples;
 use crate::significance::{diebold_mariano, loss_differences};
