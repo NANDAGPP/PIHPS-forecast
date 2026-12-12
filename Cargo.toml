@@ -12,6 +12,7 @@ chrono = { version = "0.4.46", features = ["serde"] }
 flate2 = "1.1.11"
 forust-ml = "0.8.1"
 pihps-core = { path = "crates/pihps-core" }
+pihps-eval = { path = "crates/pihps-eval" }
 pihps-features = { path = "crates/pihps-features" }
 pihps-ingest = { path = "crates/pihps-ingest" }
 pihps-models = { path = "crates/pihps-models" }
@@ -20,10 +21,12 @@ proptest = "1.12.0"
 rand = "0.10.5"
 rand_chacha = "0.10.0"
 rand_distr = "0.6.0"
+rayon = "1.12.0"
 serde = { version = "1.0.230", features = ["derive"] }
 # Keeps object keys in order, so generated files list them as PIHPS does.
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 smartcore = "0.9.0"
+statrs = { version = "0.19.1", default-features = false }
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 toml = "1.2.3"
