@@ -25,6 +25,8 @@ toml = "1.2.3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# macOS only: the linker notes that debug builds of polars have a large unwind table.
+linker_messages = "allow"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

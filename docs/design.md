@@ -175,9 +175,11 @@ Features are built with polars lazy expressions, grouped by series. Everything i
 | Volatility | std of daily log returns over 7 and 28 days |
 | Cross-province | `log p[t] − log median over provinces of p[t]`, same commodity |
 | Year-ago | `log p[t] − log p[t−364]` (aligned on weekday) |
-| Seasonal-naive inputs | `log p[t+h−s·⌈h/s⌉] − log p[t]`, s ∈ {7, 364}, read by the seasonal-naive baseline |
+| Seasonal-naive input | `log p[t+h−364] − log p[t]`, read by the seasonal-naive baseline. There is no 7-day version: at h = 7, 14 and 28 it would read `p[t]`, which is the naive forecast. |
 | Calendar (of the target date) | month sin/cos, days to next Idul Fitri (clipped −30..60), `is_ramadan`, days to Idul Adha (clipped), `is_year_end` (15 Dec–5 Jan) |
 | Province | one-hot |
+
+Origins are calendar days, and `p[t]` is `price_clean`. A window must be complete: a feature that needs a missing price is null, and rows with null features are dropped rather than imputed. This costs 0.03% of the rows that have enough history.
 
 Targets: `y_h = log p[t+h] − log p[t]` for h ∈ {1, 7, 14, 28}. The target is null unless the value at `t + h` is observed and not an outlier.
 
@@ -199,7 +201,7 @@ pub trait Forecaster {
 | Model | Definition |
 |---|---|
 | `Naive` | ŷ = 0, i.e. the forecast is today's price |
-| `SeasonalNaive(s)` | reads the matching seasonal-naive feature column; s ∈ {7, 364} |
+| `SeasonalNaive` | reads the `seasonal_naive_364` feature: the price 52 weeks before the target date |
 | `Ridge` | standardised with mean and std fitted on the training fold only; alpha from a small grid, chosen on an inner validation block at the end of each training window |
 | `Gbm` | smartcore `XGRegressor` with fixed, conservative hyperparameters set in config (≈ depth 4, learning rate 0.05, 300 trees, row subsampling); never tuned on test folds |
 
