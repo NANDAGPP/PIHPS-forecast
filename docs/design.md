@@ -1,12 +1,10 @@
 # PIHPS Forecast: Design
 
-Status: draft, awaiting approval · 2026-12-11
-
 ## 1. Problem and intent
 
 Prices of Indonesian staple foods (rice, chili, shallot, cooking oil) move sharply around Ramadan and Lebaran, with harvest cycles, and after policy shocks. Bank Indonesia publishes daily prices per commodity and province through PIHPS. This project forecasts those prices 1, 7, 14 and 28 days ahead, attaches prediction intervals, and serves the forecasts over HTTP.
 
-It is a portfolio project. Hiring teams should be able to trust its ML engineering, which means:
+The aim is a forecasting system whose numbers can be trusted, which means:
 
 - a pipeline that cannot leak future data,
 - an evaluation protocol that would survive review,
@@ -30,7 +28,7 @@ It is a portfolio project. Hiring teams should be able to trust its ML engineeri
 - Authentication, multi-tenancy, horizontal scaling of the API.
 - A frontend.
 
-**Anti-goals.** Any of these makes the project a failure even if it runs:
+**Anti-goals.** Any of these would make the project a failure even if it runs:
 
 - A reported number computed with a random split, with leaked future data, or on hand-picked folds.
 - A claim that a model beats the baseline without a per-horizon comparison and a significance test.
@@ -66,8 +64,8 @@ The target is `y_h = log p[t+h] − log p[t]`. A prediction of 0 *is* the naive 
 | Library | Verdict |
 |---|---|
 | linfa | Mature linear models, but no gradient boosting. |
-| **smartcore 0.5** (chosen) | Ridge and an XGBoost-style `XGRegressor` (squared loss) in one crate, with serde support. |
-| forust-ml | A dedicated pure-Rust GBM. **Fallback** if `XGRegressor` turns out too slow or unstable (checked at the start of step 4). |
+| **smartcore** (chosen for ridge) | Linear models with serde support. Its `XGRegressor` sorts every feature at every split: about 20 s for 300 trees on 42,000 rows. |
+| **forust-ml** (chosen for GBM) | A dedicated pure-Rust GBM that splits on histograms: about 0.5 s for the same job, 30 to 40 times faster. |
 | LightGBM / XGBoost via FFI | The best GBMs, but they need a C++ toolchain in Docker and CI. Rejected. |
 
 ### 4.4 Prediction intervals
@@ -116,7 +114,7 @@ flowchart LR
 | `pihps-api` | axum HTTP server (lib + bin) | core, features, models, axum, tokio |
 | `pihps-cli` | `pihps` binary that orchestrates everything | all of the above, clap |
 
-Two crates are added beyond the six originally requested:
+Two crates exist only to keep the dependencies clean:
 - `pihps-core` holds the shared types, so the other crates don't depend on each other sideways. It is not named `core` because that is the name of Rust's built-in library.
 - `pihps-tracking` keeps the HTTP client out of `eval` and `api`.
 
@@ -382,7 +380,7 @@ pihps-forecast/
 ├── artifacts/               # trained models + registry.json (git-ignored)
 ├── runs/                    # JSON experiment tracking (git-ignored)
 ├── reports/                 # generated evaluation reports (latest committed)
-├── docs/                    # design.md (this document), data.md, plans/
+├── docs/                    # design.md (this document), data.md
 ├── scripts/fetch_data.sh    # downloads the pinned snapshot
 ├── Dockerfile
 ├── docker-compose.yml
@@ -392,36 +390,26 @@ pihps-forecast/
 
 ## 17. Build order
 
-Each step ends with passing tests, a clean clippy run, and a review before the next step starts.
+Each step ends with passing tests and a clean clippy run before the next one starts.
 
 0. Install Rust (rustup), `git init`, workspace skeleton, `rust-toolchain.toml`, CI workflow, lints.
 1. `pihps-core`, the synthetic generator and the fixtures.
 2. `pihps-ingest`, checked against the official prices in a hand-made PIHPS download.
 3. `pihps-features`, including the leakage test.
-4. `pihps-models`. This step starts with a speed check of smartcore's `XGRegressor` on fixture-sized data; forust-ml is the fallback.
+4. `pihps-models`.
 5. `pihps-eval`: walk-forward, metrics, DM test, conformal intervals, PSI and the report.
 6. `pihps-tracking`.
 7. `pihps-cli`.
 8. `pihps-api`.
 9. Docker, compose, and the README with real results.
 
-## 18. Open items and risks
+## 18. Risks and limitations
 
 - **Data source.** The snapshot repository has no licence file, so its data is never committed here; `scripts/fetch_data.sh` downloads the pinned commit. The prices are Bank Indonesia's and are credited as such.
 - **Scope:** traditional markets, 21 items, 34 provinces, from 2018. This covers nine Lebaran cycles, COVID and the 2022 cooking-oil crisis.
 - **PIHPS reports 34 provinces, not 38.** Prices for the four provinces split from Papua in 2022 are not published separately, so the catalog leaves them out. If they ever appear, ingest stops with an unknown-region error.
 - **Carried-forward days are inferred**, not labelled by PIHPS. The rule in §6 is conservative, and its effect on the results is reported.
-- **Compute budget.** GBM refits every 28 days across all commodities may be slow with a from-scratch XGBoost implementation. If the step-4 benchmark shows this, `refit_every_days` goes up to 91 for GBM, and the README says so.
-- **smartcore `XGRegressor` is new.** The fallback is forust-ml behind the same `Forecaster` trait.
 - **polars Rust API changes between releases.** The version is pinned. The first build takes several minutes.
 - **The Islamic calendar table covers 2016–2027** and must be extended every year. Calendar functions return an error, never a silent default, when a date needs an event outside the table.
-- **Naive will be hard to beat one day ahead.** At h = 1, 91% of rice, 88% of cooking oil, 42% of shallot and 24% of chili prices equal the last one. Models have the best chance on chili and shallot, and from h = 7 on. Step 5 reports every horizon either way.
+- **Naive will be hard to beat one day ahead.** At h = 1, 91% of rice, 88% of cooking oil, 42% of shallot and 24% of chili prices equal the last one. Models have the best chance on chili and shallot, and from h = 7 on. Every horizon is reported either way.
 - A series yields training rows only after 365 days of history, because of the 364-day lag (§7).
-
-## 19. Left to the builder
-
-- Exact hyperparameter defaults beyond those listed.
-- Model file format (bincode vs JSON).
-- MLflow metric key naming.
-- Crate versions.
-- Log format.
