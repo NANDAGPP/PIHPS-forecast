@@ -1,8 +1,13 @@
 # PIHPS Forecast
 
-Forecasting daily Indonesian food prices per province, 1 to 28 days ahead, in Rust.
+[![CI](https://github.com/NANDAGPP/pihps-forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/NANDAGPP/pihps-forecast/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Chili, shallot, rice and cooking oil prices in Indonesia jump around Lebaran, with the harvest and after policy changes. Bank Indonesia publishes them daily through [PIHPS](https://www.bi.go.id/hargapangan). This project turns that data into forecasts, with one priority above all others: the evaluation has to be honest.
+Forecasts of daily Indonesian food prices, per province, 1 to 28 days ahead. Written in Rust, from raw data to HTTP service.
+
+Bank Indonesia publishes daily food prices through [PIHPS](https://www.bi.go.id/hargapangan). This project cleans that data, compares two learned models with two simple baselines in a walk-forward backtest, and serves the best model for each commodity and horizon. It covers rice, curly red chili, shallot and cooking oil in 34 provinces.
+
+**In short:** the learned models reduce the error for chili and shallot by about 5 to 6% at horizons of one and two weeks. For rice, cooking oil and every one-day forecast, they do not beat the assumption that the price stays the same.
 
 ## Results
 
@@ -37,36 +42,41 @@ The 80% prediction intervals contained 73% to 89% of the actual prices, dependin
 All metrics, including Lebaran against the rest of the year: [report.md](reports/latest/report.md).
 <!-- results:end -->
 
-What this shows:
+How to read this:
 
-- **Chili and shallot can be forecast, a week or more ahead.** The gain is modest but holds over six years of forecasts. For chili it is largest around Lebaran.
-- **Rice and cooking oil cannot, at least not with past prices.** One day ahead, about nine out of ten of these prices equal the last one. The honest answer there is the naive forecast, and that is what the service returns.
-- **A 52-week seasonal pattern is far worse than naive everywhere.**
+- **Chili and shallot:** modest gains from 7 days ahead. The best model is gradient boosting for chili and ridge regression for shallot. The largest figure, shallot at 28 days, is not statistically significant (p = 0.06).
+- **Rice and cooking oil:** no gain at any horizon. These prices rarely move: about nine in ten equal the price of the day before. The service returns the naive forecast for them.
+- **Seasonal naive**, the price 52 weeks earlier, is much worse than naive everywhere.
 
-One caveat: shrinking forecasts towards naive (see below) was added after a first look at a backtest over the same years, so these numbers are probably slightly optimistic.
+### Limitations
 
-## What makes the data hard
+- **The results are probably slightly optimistic.** Shrinking forecasts towards naive (see [Evaluation](#evaluation)) was added after a first backtest over the same years. No later, untouched period has confirmed the gains.
+- **The p-values are not corrected for multiple comparisons.** Of the six significant results, three remain after a Bonferroni correction for all 32 comparisons: chili at 7 and 14 days (gradient boosting) and shallot at 7 days (ridge).
+- **Served models are chosen with the same backtest** that is reported here.
+- **Some intervals are too narrow.** The worst case is gradient boosting on rice at 28 days, where the 80% interval covers 73%.
+- **Only past prices and the calendar are used.** Weather, harvests, fuel prices and policy changes are not.
+- **The data is a fixed snapshot** that ends on 11 December 2026. There is no live update, drift detection or automatic retraining.
 
-- **Holidays look like data.** Since 2023 PIHPS repeats the previous price on holidays instead of leaving a gap. Scoring a model on those days would reward it for predicting nothing. The pipeline finds 43,764 such prices and labels them.
-- **Typos sit next to real spikes.** A three-fold jump can be a real chili spike, so only prices more than four times away from the recent median are labelled as typos: 5 out of 1.56 million. The published value is always kept.
-- **Public copies are not always raw.** One Kaggle version of this dataset has interpolated prices. This project uses raw responses and documents how they were checked.
+## Data
 
-Details: [docs/data.md](docs/data.md).
+The input is a public snapshot of raw PIHPS responses from January 2018 to December 2026, pinned to one commit and verified by checksum. Three properties shaped the cleaning:
 
-## No leakage, tested
+- **Repeated prices on holidays.** Since 2023, PIHPS repeats the previous price on holidays instead of leaving a gap. Scoring those days would reward a model for predicting no change. A rule labels 43,764 such prices, and they are left out of the score.
+- **Typos next to real spikes.** Chili prices can triple within weeks, so only prices more than four times above or below the recent median are treated as typos. That applies to 5 of 1.56 million prices.
+- **Gaps.** Weekends and holidays have no price. The last price is carried forward for at most 14 days and never counts as an observation.
 
-A feature for day *t* may only use prices up to day *t*. A property-based test enforces this: it randomly rewrites everything after a cutoff date and requires every feature before it to stay bit-for-bit identical. Deliberately planted leaks make it fail and name the feature.
+The source, the checks and the rejected alternatives are described in [docs/data.md](docs/data.md).
 
-## How the evaluation stays honest
+## Evaluation
 
-- **Walk forward.** Models are trained on the past, forecast the next 91 days, and are then trained again, 24 times.
-- **Purged.** A forecast made 28 days ahead may only be learned from once its outcome is known, not when it was made.
-- **Shrunk towards naive.** A learned forecast is scaled by a factor between 0 and 1, chosen on the last 182 days *before* each cutoff. Where a model has nothing to add, the factor is 0.
-- **Holidays do not count.** Repeated prices are left out of the score. The report also shows the results with them.
-- **Significance.** Improvements are tested with Diebold-Mariano, allowing for overlapping forecasts and for provinces that move together.
-- **Measured uncertainty.** Prediction intervals come from past out-of-sample errors, and their coverage is reported.
+- **Walk-forward.** Models train on the past, forecast the next 91 days, and are then fitted again.
+- **Purged.** A training row is used only if its outcome was already known at the cutoff. For a 28-day forecast, that is 28 days after it was made.
+- **Shrinkage.** Learned forecasts are multiplied by a factor between 0 (naive) and 1, chosen on the 182 days before each cutoff.
+- **Significance.** Diebold-Mariano test on the mean error across provinces per day, with a correction for overlapping forecasts.
+- **Prediction intervals.** Built from earlier out-of-sample errors. Coverage is measured on later data.
+- **Leakage test.** A property-based test rewrites all prices after a random date and requires every feature up to that date to stay bit-for-bit identical.
 
-## Structure
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -79,35 +89,54 @@ flowchart LR
     features --> api
 ```
 
-| Crate | What it does |
+| Crate | Responsibility |
 |---|---|
-| [`pihps-core`](crates/pihps-core) | Commodities, provinces, the Islamic calendar, configuration, synthetic test data |
-| [`pihps-ingest`](crates/pihps-ingest) | Raw JSON to labelled daily series in parquet |
-| [`pihps-features`](crates/pihps-features) | 53 features and the targets for each horizon |
-| [`pihps-models`](crates/pihps-models) | Naive, seasonal naive, ridge and gradient boosting |
-| [`pihps-eval`](crates/pihps-eval) | Walk-forward backtest, metrics, significance, prediction intervals |
+| [`pihps-core`](crates/pihps-core) | Commodities, provinces, Islamic calendar, configuration, synthetic test data |
+| [`pihps-ingest`](crates/pihps-ingest) | Raw JSON to labelled daily series in Parquet |
+| [`pihps-features`](crates/pihps-features) | 53 features and the target for each horizon |
+| [`pihps-models`](crates/pihps-models) | Naive, seasonal naive, ridge regression, gradient boosting |
+| [`pihps-eval`](crates/pihps-eval) | Backtest, metrics, significance test, prediction intervals |
 | [`pihps-api`](crates/pihps-api) | HTTP service |
-| [`pihps-cli`](crates/pihps-cli) | The `pihps` command that runs it all |
+| [`pihps-cli`](crates/pihps-cli) | The `pihps` command |
 
-The design, including what was rejected and why, is in [docs/design.md](docs/design.md).
+Built with [Polars](https://pola.rs), [smartcore](https://github.com/smartcorelib/smartcore), [forust](https://github.com/jinlow/forust) and [axum](https://github.com/tokio-rs/axum). Design decisions and their alternatives are in [docs/design.md](docs/design.md).
 
-## Run it
+## Getting started
 
-You need [rustup](https://rustup.rs), which installs the pinned Rust version by itself. The first build takes several minutes.
+Requires [rustup](https://rustup.rs), which installs the pinned Rust version on first use. The first build takes several minutes.
+
+Run the tests. They use synthetic data and need no download:
 
 ```sh
-cargo test --workspace --all-features    # synthetic data only, no download
+cargo test --workspace --all-features
+```
 
-scripts/fetch_data.sh                    # about 9 MB from GitHub
+Reproduce the results:
+
+```sh
+scripts/fetch_data.sh                          # about 9 MB from GitHub
 cargo build --release
-target/release/pihps ingest
-target/release/pihps backtest            # about 5 minutes on 10 cores
-target/release/pihps report --readme README.md
+target/release/pihps ingest                    # clean and label the prices
+target/release/pihps backtest                  # about 5 minutes on 10 cores
+target/release/pihps report --readme README.md # regenerate the results above
+```
+
+Train the models and start the service:
+
+```sh
 target/release/pihps train
 target/release/pihps serve
 ```
 
-Then ask for a forecast:
+Once the models are trained, `docker compose up` runs the same service in a container.
+
+## API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /forecast?commodity=&province=&horizon=` | A forecast with 80% and 95% prediction intervals |
+| `GET /metadata` | Available commodities, provinces and horizons |
+| `GET /health` | Service status and the date of the newest price |
 
 ```sh
 curl "localhost:8080/forecast?commodity=cabai_merah_keriting&province=jawa_barat&horizon=7"
@@ -131,14 +160,10 @@ curl "localhost:8080/forecast?commodity=cabai_merah_keriting&province=jawa_barat
 }
 ```
 
-`/metadata` lists what can be asked for, `/health` reports the state of the service.
+Prices are in IDR. `shrinkage_factor` is the share of the model's predicted change that is kept. It is absent when the naive forecast is served.
 
-With Docker, after the steps above up to `train`: `docker compose up`.
+## Data credit and licence
 
-## Next
+All price data belongs to Bank Indonesia. This project is not affiliated with Bank Indonesia and does not redistribute the data. The snapshot comes from [BiooDev-bot/DetektifPangan](https://github.com/BiooDev-bot/DetektifPangan).
 
-Drift detection with automatic retraining, and data that could explain sudden moves, such as weather and fuel prices.
-
-## Data and credit
-
-All prices belong to Bank Indonesia. This project is not affiliated with it and does not redistribute the data. The code is under the [MIT licence](LICENSE).
+The code is released under the [MIT licence](LICENSE).
