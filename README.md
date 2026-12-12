@@ -9,8 +9,8 @@ Chili, shallot, rice and cooking oil prices in Indonesia jump around Lebaran, wi
 ## What makes the data hard
 
 - **Holidays look like data.** Since 2023 PIHPS repeats the previous price on holidays instead of leaving a gap. Scoring a model on those days would reward it for predicting nothing. The pipeline finds 43,764 such prices and labels them.
-- **Typos sit next to real spikes.** A five-fold jump is a typo, a three-fold one can be a real chili spike. Only 5 of 1.56 million prices are treated as typos, and none is deleted.
-- **Public copies are not always raw.** A popular version of this dataset has interpolated prices. This project uses raw responses and documents how they were checked.
+- **Typos sit next to real spikes.** A three-fold jump can be a real chili spike, so only prices more than four times away from the recent median are labelled as typos: 5 out of 1.56 million. The published value is always kept.
+- **Public copies are not always raw.** One Kaggle version of this dataset has interpolated prices. This project uses raw responses and documents how they were checked.
 
 Details: [docs/data.md](docs/data.md).
 

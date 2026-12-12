@@ -37,7 +37,7 @@ The aim is a forecasting system whose numbers can be trusted, which means:
 
 ## 3. Constraints
 
-- Rust stable in a cargo workspace, with polars for data, smartcore for models and axum for the API.
+- Rust stable in a cargo workspace, with polars for data, smartcore and forust-ml for models, and axum for the API.
 - Input is a public snapshot of PIHPS responses, pinned to one commit and described in `docs/data.md`. This project never requests data from the PIHPS site itself.
 - Runs on a laptop. A full backtest of one commodity across all provinces should take minutes, not hours.
 - Tests must not need network access, MLflow or real data.
@@ -64,13 +64,13 @@ The target is `y_h = log p[t+h] − log p[t]`. A prediction of 0 *is* the naive 
 | Library | Verdict |
 |---|---|
 | linfa | Mature linear models, but no gradient boosting. |
-| **smartcore** (chosen for ridge) | Linear models with serde support. Its `XGRegressor` sorts every feature at every split: about 20 s for 300 trees on 42,000 rows. |
+| **smartcore** (chosen for ridge) | Linear models with serde support. Its `XGRegressor` sorts every feature at every split: an estimated 20 s for 300 trees on 42,000 rows, extrapolated from 10 trees. |
 | **forust-ml** (chosen for GBM) | A dedicated pure-Rust GBM that splits on histograms: about 0.5 s for the same job, 30 to 40 times faster. |
 | LightGBM / XGBoost via FFI | The best GBMs, but they need a C++ toolchain in Docker and CI. Rejected. |
 
 ### 4.4 Prediction intervals
 
-- Quantile loss: smartcore does not offer it.
+- Quantile loss: neither smartcore nor forust-ml offers it.
 - **Conformal intervals from walk-forward residuals (chosen):** for each commodity × horizon, take empirical quantiles of out-of-sample residuals in log space. The intervals are asymmetric, because spikes go up more than down. The method works for any model, baselines included, and coverage is measured on later folds than the ones used for calibration.
 
 ### 4.5 Experiment tracking
@@ -108,7 +108,7 @@ flowchart LR
 | `pihps-core` | Domain types (`Commodity`, `Province`, `SeriesKey`, `Horizon`), TOML config, name-mapping tables, the Islamic calendar table (Ramadan, Idul Fitri, Idul Adha; embedded CSV), and the synthetic series generator (behind a `testutil` feature) | chrono, serde |
 | `pihps-ingest` | Raw PIHPS JSON → tidy parquet | core, flate2, serde_json, polars |
 | `pihps-features` | Feature and target construction | core, polars |
-| `pihps-models` | `Forecaster` trait, baselines, ridge, GBM, serialisation | core, smartcore |
+| `pihps-models` | `Forecaster` trait, baselines, ridge, GBM, serialisation | core, smartcore, forust-ml |
 | `pihps-eval` | Walk-forward splitter, metrics, Diebold–Mariano test, conformal intervals, PSI drift, report generation | core, features, models, statrs |
 | `pihps-tracking` | `Tracker` trait, JSON and MLflow implementations | core, reqwest |
 | `pihps-api` | axum HTTP server (lib + bin) | core, features, models, axum, tokio |
@@ -201,7 +201,7 @@ pub trait Forecaster {
 | `Naive` | ŷ = 0, i.e. the forecast is today's price |
 | `SeasonalNaive` | reads the `seasonal_naive_364` feature: the price 52 weeks before the target date |
 | `Ridge` | standardised with mean and std fitted on the training fold only; alpha from a small grid, chosen on an inner validation block at the end of each training window |
-| `Gbm` | smartcore `XGRegressor` with fixed, conservative hyperparameters set in config (≈ depth 4, learning rate 0.05, 300 trees, row subsampling); never tuned on test folds |
+| `Gbm` | forust-ml gradient boosting with fixed, conservative hyperparameters set in config (≈ depth 4, learning rate 0.05, 300 trees, row subsampling); never tuned on test folds |
 
 The baselines implement the same trait, so the evaluation loop treats every model identically.
 
