@@ -17,7 +17,7 @@ It is a portfolio project. Hiring teams should be able to trust its ML engineeri
 
 **Goals**
 
-- A reproducible pipeline: raw XLSX → tidy clean data → features → models → walk-forward evaluation → artifacts → API.
+- A reproducible pipeline: raw PIHPS JSON → tidy clean data → features → models → walk-forward evaluation → artifacts → API.
 - Every number reported in the README comes from a generated report. Each model appears next to the naive and seasonal-naive baselines, per horizon.
 - Prediction intervals whose coverage is measured.
 - Drift detection, plus a `retrain` command that can be scheduled and that only promotes a new model if it is not worse.
@@ -25,7 +25,7 @@ It is a portfolio project. Hiring teams should be able to trust its ML engineeri
 
 **Non-goals**
 
-- Scraping PIHPS. Data is downloaded by hand into `data/raw/`.
+- Scraping PIHPS. `data/raw/` is filled from a published snapshot.
 - Deep learning, exogenous data (weather, fuel price, exchange rate), real-time ingestion.
 - Authentication, multi-tenancy, horizontal scaling of the API.
 - A frontend.
@@ -40,7 +40,7 @@ It is a portfolio project. Hiring teams should be able to trust its ML engineeri
 ## 3. Constraints
 
 - Rust stable in a cargo workspace, with polars for data, smartcore for models and axum for the API.
-- Input is XLSX downloaded manually from PIHPS ("Tabel Harga"). The layout was confirmed from a sample on 2026-12-11 (see §6). Region and market type are not written in the file, so they come from where the file is stored.
+- Input is a public snapshot of PIHPS responses, pinned to one commit and described in `docs/data.md`. This project never requests data from the PIHPS site itself.
 - Runs on a laptop. A full backtest of one commodity across all provinces should take minutes, not hours.
 - Tests must not need network access, MLflow or real data.
 
@@ -87,7 +87,7 @@ The target is `y_h = log p[t+h] − log p[t]`. A prediction of 0 *is* the naive 
 
 ```mermaid
 flowchart LR
-    RAW["data/raw/*.csv<br/>(manual PIHPS download)"] --> ING["pihps-ingest<br/>parse, reshape, gap fill, outlier flags"]
+    RAW["data/raw/pihps/*.json.gz<br/>(pinned public snapshot)"] --> ING["pihps-ingest<br/>parse, reshape, gap fill, outlier flags"]
     ING --> TIDY[("data/processed/prices.parquet")]
     TIDY --> FEAT["pihps-features<br/>lags, rolling stats, calendar, targets"]
     FEAT --> EVAL["pihps-eval<br/>walk-forward, metrics, DM test,<br/>conformal intervals, drift (PSI)"]
@@ -108,7 +108,7 @@ flowchart LR
 | Crate | Responsibility | Depends on |
 |---|---|---|
 | `pihps-core` | Domain types (`Commodity`, `Province`, `SeriesKey`, `Horizon`), TOML config, name-mapping tables, the Islamic calendar table (Ramadan, Idul Fitri, Idul Adha; embedded CSV), and the synthetic series generator (behind a `testutil` feature) | chrono, serde |
-| `pihps-ingest` | Raw XLSX → tidy parquet | core, calamine, polars |
+| `pihps-ingest` | Raw PIHPS JSON → tidy parquet | core, flate2, serde_json, polars |
 | `pihps-features` | Feature and target construction | core, polars |
 | `pihps-models` | `Forecaster` trait, baselines, ridge, GBM, serialisation | core, smartcore |
 | `pihps-eval` | Walk-forward splitter, metrics, Diebold–Mariano test, conformal intervals, PSI drift, report generation | core, features, models, statrs |
@@ -128,40 +128,39 @@ Canonical tidy schema (`data/processed/prices.parquet`):
 
 | Column | Type | Notes |
 |---|---|---|
-| `date` | Date | calendar day |
-| `commodity` | str | snake_case id, e.g. `cabai_merah_keriting`; each PIHPS sub-item is its own commodity |
+| `date` | Date | every calendar day |
+| `commodity` | str | item id, e.g. `cabai_merah_keriting` |
 | `province` | str | snake_case id |
-| `price` | f64, nullable | IDR/kg as reported |
-| `price_clean` | f64, nullable | after gap fill and outlier repair |
-| `is_observed` | bool | false for forward-filled days |
-| `is_outlier` | bool | flagged by the outlier rule |
-| `is_holiday` | bool | a weekday with no column in any raw file for that province: a non-reporting day (national holiday or *cuti bersama*) |
+| `price` | f64, nullable | IDR per unit, exactly as PIHPS published it |
+| `price_clean` | f64, nullable | after outlier removal and gap fill |
+| `status` | str | `observed`, `carried_forward`, `outlier` or `missing` |
 
-**Raw format** (confirmed from a "Tabel Harga Berdasarkan Daerah" sample, 2026-12-11):
+**Raw format.** One gzipped JSON file per item and month: `data/raw/pihps/com_<1..21>/<YYYY-MM>.json.gz`.
 
-- XLSX with a single sheet. It is read directly with the `calamine` crate (pure Rust), because polars' Rust API cannot read Excel. There is no manual CSV conversion step.
-- Row 1: `No`, `Komoditas (Rp)`, then one column per date, written `DD/ MM/ YYYY` (with spaces, e.g. `03/ 12/ 2026`).
-- Data rows come in two kinds:
-  - group rows, numbered with Roman numerals (`I` Beras, `II` Daging Ayam, … `X` Gula Pasir), whose price is the average of their sub-items;
-  - sub-item rows, numbered with Arabic numerals (e.g. `2` Cabai Merah Keriting).
-- The sample has 10 groups and 21 sub-items.
-- Prices are stored as text with thousands separators (`16,550`). Some names carry trailing spaces (`"Cabai Merah Keriting "`).
-- Only working days appear as columns: weekends and holidays are missing entirely, not left blank.
-- **The region is not in the file.** It is taken from the folder: `data/raw/<province_id>/*.xlsx`. One folder holds one region, at one market type.
+- `meta` holds the market type (`1` = traditional), the item code and the period.
+- `data` has one row per region: `name`, `level` (0 = national average, 1 = province), and one key per weekday, such as `"09/05/2022": "40,750"`. `"-"` means no report.
+- Item codes follow the order of the PIHPS table, so `com_14` is Cabai Merah Keriting.
+- Only items are published this way. PIHPS's group rows (e.g. *Cabai Merah*) are **not** the plain mean of their items, so they cannot be rebuilt, and this project models items.
+
+**What the data looks like** (measured on the snapshot, 2018-01-01 to 2026-12-11; details in `docs/data.md`):
+
+| Finding | Consequence |
+|---|---|
+| 1.56 million province prices; 703 of 714 possible series exist, 9 have stopped | Series that stopped or are too short are excluded by `min_history_days` |
+| Lebaran 2022: 10 days without reports in almost every province | `max_ffill_days = 14` |
+| Since 2023, PIHPS repeats the last price on holidays instead of reporting none. On 3 April 2025, 31 of 34 provinces had every item unchanged | A repeated price is not an observation; it must not be scored |
+| A trailing Hampel filter (k = 5) flags 20% of all prices | Rejected |
+| Prices more than 4× away from the trailing median: 5, all typos. At 3×: 12, including a real chili spike | The outlier rule is a ratio of 4 |
+| Six rows for a test province named `Dum` in December 2021 | Skipped by name; any other unknown name is an error |
 
 Steps:
 
-1. **Parse.** The raw parser sits behind a `RawFormat` enum, so the rest of the pipeline does not care about the download layout:
-   - `ByRegion` is the layout above.
-   - A by-commodity layout (provinces as rows) is added only if it is used.
+1. **Parse.** Regions and item codes map to ids through `pihps-core`. The national row and `Dum` are skipped. An unknown name, a wrong market type or an unreadable price is an error that names the file: fail loudly rather than drop data silently. The same key twice with different prices is also an error.
+2. **Flag carried-forward prices.** A province is *frozen* on a day when every item it reports (at least 10) equals its previous report. If at least half of the reporting provinces are frozen on the same day, that day is a holiday on which PIHPS repeated old prices, and the frozen provinces' prices become `carried_forward`. An isolated frozen province is left alone, because a quiet market is possible. Removing those days would unfairly penalise the naive forecast.
+3. **Flag outliers.** A price more than `outlier.max_ratio` (default 4) times above or below the median of the previous `outlier.window` (default 15) observed prices becomes `outlier`. The rule only looks backwards, so the same decision can be made on the day itself and nothing leaks into the features. Typos smaller than 4× stay in the data; that is the price of never deleting a real spike.
+4. **Fill the calendar.** Reindex each series to every calendar day from its first to its last report. Days that are not `observed` take the last observed price for at most `max_ffill_days` days. Longer gaps stay null, and no training row or evaluation origin may use a null.
 
-   The parser handles thousands separators, trims names, and treats `-` and empty cells as missing. Indonesian province and commodity names are mapped to ids through tables in `pihps-core`. An unknown name is an error that lists every unknown name: fail loudly rather than drop data silently. Each row is stored with `level` = `group` or `item`. The config chooses which level is modelled; the default is `group`, because it is what the news reports and it means fewer, smoother series.
-2. **Reshape and deduplicate.** Convert to long format. If the same key appears twice, keep the value from the file that sorts last and log a warning.
-3. **Fill the calendar.** Reindex each series to every calendar day. Gaps are mostly structural (weekends, national holidays). Forward-fill up to `max_ffill_days` (default 7). Longer gaps stay null and split the series into segments. No training row or evaluation origin may span a null.
-4. **Flag outliers.** Apply a Hampel filter on log price (rolling median ± k·MAD, window 15, k = 5) **and** a reversion check. A point is an outlier only if it departs from both neighbours and the next observation returns near the median. This catches typos such as an extra zero while keeping genuine spikes that persist. The repaired value is the rolling median; the raw value stays in `price`.
-5. **Flag non-reporting days.** A weekday with no column in any raw file for that province is a holiday or *cuti bersama*, so it gets `is_holiday`. Holidays come from the data itself rather than from a hand-written list of every national holiday, so a single mistyped date cannot corrupt them. The hand-curated table in `pihps-core` holds only the dates used as features: 1 Ramadan, Idul Fitri and Idul Adha, 2016–2027, as decided by Kementerian Agama (the 2027 dates are the SKB 3 Menteri schedule, marked `planned`).
-
-**Evaluation never scores a forecast against a filled or repaired value.** A target counts only if `is_observed && !is_outlier`.
+**Evaluation only scores `observed` prices.** The report also shows the main result with carried-forward days included, so a reader can see how much that choice matters.
 
 ## 7. Features (`pihps-features`)
 
@@ -336,7 +335,7 @@ All settings live in `configs/default.toml`: commodities, horizons, walk-forward
   - AR(1) noise,
   - rare persistent shocks.
 
-  It also injects structural gaps (weekends, holidays) and typo outliers (×10). Small raw XLSX files in the PIHPS layout is generated from it and checked into `tests/fixtures/` (< 1 MB) for the ingest tests, together with a manifest of every injected fault. `pihps gen-fixtures` regenerates them.
+  It also injects structural gaps (weekends, holidays) and typo outliers (×10). Small raw files in the PIHPS JSON layout are generated from it and checked into `tests/fixtures/` (< 1 MB) for the ingest tests, together with a manifest of every injected fault. `pihps gen-fixtures` regenerates them.
 - **Property tests** (`proptest`):
   - metric invariants (MAE ≥ 0, sMAPE ∈ [0, 200]),
   - leakage invariance,
@@ -375,13 +374,14 @@ pihps-forecast/
 │   ├── pihps-api/
 │   └── pihps-cli/
 ├── data/
-│   ├── raw/                 # manual PIHPS downloads (git-ignored)
+│   ├── raw/                 # pinned PIHPS snapshot (git-ignored)
 │   └── processed/           # tidy parquet (git-ignored)
 ├── tests/fixtures/          # synthetic data, committed
 ├── artifacts/               # trained models + registry.json (git-ignored)
 ├── runs/                    # JSON experiment tracking (git-ignored)
 ├── reports/                 # generated evaluation reports (latest committed)
-├── docs/design.md           # this document
+├── docs/                    # design.md (this document), data.md, plans/
+├── scripts/fetch_data.sh    # downloads the pinned snapshot
 ├── Dockerfile
 ├── docker-compose.yml
 ├── .github/workflows/ci.yml
@@ -394,7 +394,7 @@ Each step ends with passing tests, a clean clippy run, and a review before the n
 
 0. Install Rust (rustup), `git init`, workspace skeleton, `rust-toolchain.toml`, CI workflow, lints.
 1. `pihps-core`, the synthetic generator and the fixtures.
-2. `pihps-ingest`. A real PIHPS sample file is needed first to lock the raw parser.
+2. `pihps-ingest`, checked against the official prices in a hand-made PIHPS download.
 3. `pihps-features`, including the leakage test.
 4. `pihps-models`. This step starts with a speed check of smartcore's `XGRegressor` on fixture-sized data; forust-ml is the fallback.
 5. `pihps-eval`: walk-forward, metrics, DM test, conformal intervals, PSI and the report.
@@ -405,16 +405,15 @@ Each step ends with passing tests, a clean clippy run, and a review before the n
 
 ## 18. Open items and risks
 
-- **Raw layout:** confirmed (§6). The synthetic fixture is written as XLSX in the same layout.
-- **Scope of the download** (provinces, market type, date range) is the user's choice. The first sample covers only 7 working days, and the walk-forward protocol needs at least ~3 years (730 days of training plus test blocks). Recommendation: traditional markets only (`SeriesKey` = commodity × province), from 2018 to today. That way the backtest covers several Lebaran cycles, COVID, and the 2022 cooking-oil crisis, which is a good case study for the README's limitations section.
-  - Downloading one region at a time multiplies quickly: 38 provinces × several date chunks.
-  - If the site offers a by-commodity table with provinces as rows, one file per commodity is far cheaper.
-  - If not, 6–8 contrasting provinces are enough for the pooled model.
+- **Data source.** The snapshot repository has no licence file, so its data is never committed here; `scripts/fetch_data.sh` downloads the pinned commit. The prices are Bank Indonesia's and are credited as such.
+- **Scope:** traditional markets, 21 items, 34 provinces, from 2018. This covers nine Lebaran cycles, COVID and the 2022 cooking-oil crisis.
+- **PIHPS reports 34 provinces, not 38.** Prices for the four provinces split from Papua in 2022 are not published separately.
+- **Carried-forward days are inferred**, not labelled by PIHPS. The rule in §6 is conservative, and its effect on the results is reported.
 - **Compute budget.** GBM refits every 28 days across all commodities may be slow with a from-scratch XGBoost implementation. If the step-4 benchmark shows this, `refit_every_days` goes up to 91 for GBM, and the README says so.
 - **smartcore `XGRegressor` is new.** The fallback is forust-ml behind the same `Forecaster` trait.
 - **polars Rust API changes between releases.** The version is pinned. The first build takes several minutes.
 - **The Islamic calendar table covers 2016–2027** and must be extended every year. Calendar functions return an error, never a silent default, when a date needs an event outside the table.
-- **Province list changes** (the new Papua provinces of 2022): the mapping table handles names. Series with short history are excluded by a minimum-history rule (`min_history_days`, default 365).
+- Series with short history are excluded by a minimum-history rule (`min_history_days`, default 365).
 
 ## 19. Left to the builder
 

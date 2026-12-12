@@ -1,0 +1,221 @@
+{
+  "seed": 20261211,
+  "faults": [
+    {
+      "province": "dki_jakarta",
+      "commodity": "beras_kualitas_bawah_ii",
+      "date": "2022-07-05",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "beras_kualitas_medium_ii",
+      "date": "2022-10-25",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "beras_kualitas_super_i",
+      "date": "2021-03-15",
+      "kind": "missing"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "cabai_merah_besar",
+      "date": "2022-06-01",
+      "kind": "missing"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "minyak_goreng",
+      "date": "2022-10-18",
+      "kind": "missing"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "minyak_goreng_curah",
+      "date": "2021-04-26",
+      "kind": "missing"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "minyak_goreng_curah",
+      "date": "2023-10-31",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "dki_jakarta",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2022-05-17",
+      "kind": "missing"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "beras",
+      "date": "2023-02-20",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "beras_kualitas_bawah_i",
+      "date": "2021-02-17",
+      "kind": "missing"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "beras_kualitas_bawah_ii",
+      "date": "2023-02-16",
+      "kind": "missing"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2022-01-21",
+      "kind": "missing"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "beras_kualitas_super_ii",
+      "date": "2022-02-22",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-01",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-02",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-03",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-06",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-07",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-08",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-09",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-10",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-13",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-14",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-15",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah",
+      "date": "2021-09-16",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "minyak_goreng",
+      "date": "2021-04-20",
+      "kind": "missing"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "minyak_goreng",
+      "date": "2021-09-17",
+      "kind": "missing"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "minyak_goreng_kemasan_bermerk_2",
+      "date": "2023-03-28",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "papua",
+      "commodity": "bawang_merah",
+      "date": "2021-02-25",
+      "kind": "missing"
+    },
+    {
+      "province": "papua",
+      "commodity": "beras_kualitas_bawah_i",
+      "date": "2022-03-02",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "papua",
+      "commodity": "beras_kualitas_bawah_ii",
+      "date": "2022-11-02",
+      "kind": "missing"
+    },
+    {
+      "province": "papua",
+      "commodity": "beras_kualitas_bawah_ii",
+      "date": "2023-03-14",
+      "kind": "missing"
+    },
+    {
+      "province": "papua",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2022-11-02",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "papua",
+      "commodity": "minyak_goreng",
+      "date": "2022-10-12",
+      "kind": "missing"
+    },
+    {
+      "province": "papua",
+      "commodity": "minyak_goreng_curah",
+      "date": "2021-11-08",
+      "kind": "missing"
+    },
+    {
+      "province": "papua",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-10-03",
+      "kind": "typo_times10"
+    }
+  ]
+}

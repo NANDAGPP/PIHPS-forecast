@@ -1,0 +1,18 @@
+# Indonesian government dates for 1 Ramadan, Idul Fitri (1 Syawal) and Idul Adha (10 Zulhijah).
+# decided = set by Kementerian Agama after sidang isbat.
+# planned = SKB 3 Menteri 2027 schedule (signed 2026-09-15), subject to Kemenag decision;
+#           ramadan_start 2027 is the 30-day estimate from idul_fitri.
+# Extend this table every year; calendar functions error on dates it cannot answer.
+year,ramadan_start,idul_fitri,idul_adha,status
+2016,2016-06-06,2016-07-06,2016-09-12,decided
+2017,2017-05-27,2017-06-25,2017-09-01,decided
+2018,2018-05-17,2018-06-15,2018-08-22,decided
+2019,2019-05-06,2019-06-05,2019-08-11,decided
+2020,2020-04-24,2020-05-24,2020-07-31,decided
+2021,2021-04-13,2021-05-13,2021-07-20,decided
+2022,2022-04-03,2022-05-02,2022-07-10,decided
+2023,2023-03-23,2023-04-22,2023-06-29,decided
+2024,2024-03-12,2024-04-10,2024-06-17,decided
+2025,2025-03-01,2025-03-31,2025-06-06,decided
+2026,2026-02-19,2026-03-21,2026-05-27,decided
+2027,2027-02-08,2027-03-10,2027-05-17,planned

@@ -1,0 +1,34 @@
+[package]
+name = "pihps-core"
+version = "0.1.0"
+description = "Shared domain types, calendar, config and synthetic data for PIHPS forecasting"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+# Only for synthetic test data (feature "testutil"); production builds never compile these.
+rand = { workspace = true, optional = true }
+rand_chacha = { workspace = true, optional = true }
+rand_distr = { workspace = true, optional = true }
+rust_xlsxwriter = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[features]
+testutil = ["dep:rand", "dep:rand_chacha", "dep:rand_distr", "dep:rust_xlsxwriter", "dep:serde_json"]
+
+[dev-dependencies]
+calamine.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[[example]]
+name = "gen_fixtures"
+required-features = ["testutil"]
+
+[lints]
+workspace = true
