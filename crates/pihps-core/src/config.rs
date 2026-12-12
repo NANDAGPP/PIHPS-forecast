@@ -27,8 +27,6 @@ pub struct DataConfig {
     pub processed_path: PathBuf,
     /// Longest gap, in calendar days, bridged by carrying the last price forward.
     pub max_ffill_days: u32,
-    /// Series with less history are excluded from training.
-    pub min_history_days: u32,
     /// The items to model. Groups are not allowed: the raw data does not contain them.
     pub commodities: Vec<CommodityId>,
 }
@@ -151,7 +149,6 @@ mod tests {
         let config = Config::from_toml_str(DEFAULT).unwrap();
         assert_eq!(config.horizons, Horizon::all());
         assert_eq!(config.data.max_ffill_days, 14);
-        assert_eq!(config.data.min_history_days, 365);
         assert_eq!(config.data.commodities.len(), 4);
         assert_eq!((config.outlier.window, config.outlier.max_ratio), (15, 4.0));
         assert_eq!(config.holiday.min_items, 10);
@@ -174,6 +171,11 @@ mod tests {
                 "max_ffill_days = 14",
                 "max_ffill_days = 0",
                 "max_ffill_days",
+            ),
+            (
+                "max_ffill_days = 14",
+                "max_ffill_days = 14\nmin_history_days = 365",
+                "min_history_days",
             ),
             (horizons, "horizons = []", "horizons"),
             (horizons, "horizons = [7, 7]", "horizons"),

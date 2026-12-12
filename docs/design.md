@@ -146,7 +146,7 @@ Canonical tidy schema (`data/processed/prices.parquet`):
 
 | Finding | Consequence |
 |---|---|
-| 1.56 million province prices; 703 of 714 possible series exist, 9 have stopped | Series that stopped or are too short are excluded by `min_history_days` |
+| 1.56 million province prices; 703 of 714 possible series exist, 9 have stopped | A series needs 365 days of history before it yields a training row (§7) |
 | Lebaran 2022: 10 days without reports in almost every province | `max_ffill_days = 14` |
 | Since 2023, PIHPS repeats the last price on holidays instead of reporting none. On 3 April 2025, 31 of 34 provinces had every item unchanged | A repeated price is not an observation; it must not be scored |
 | A trailing Hampel filter (k = 5) flags 20% of all prices | Rejected |
@@ -407,13 +407,13 @@ Each step ends with passing tests, a clean clippy run, and a review before the n
 
 - **Data source.** The snapshot repository has no licence file, so its data is never committed here; `scripts/fetch_data.sh` downloads the pinned commit. The prices are Bank Indonesia's and are credited as such.
 - **Scope:** traditional markets, 21 items, 34 provinces, from 2018. This covers nine Lebaran cycles, COVID and the 2022 cooking-oil crisis.
-- **PIHPS reports 34 provinces, not 38.** Prices for the four provinces split from Papua in 2022 are not published separately.
+- **PIHPS reports 34 provinces, not 38.** Prices for the four provinces split from Papua in 2022 are not published separately, so the catalog leaves them out. If they ever appear, ingest stops with an unknown-region error.
 - **Carried-forward days are inferred**, not labelled by PIHPS. The rule in §6 is conservative, and its effect on the results is reported.
 - **Compute budget.** GBM refits every 28 days across all commodities may be slow with a from-scratch XGBoost implementation. If the step-4 benchmark shows this, `refit_every_days` goes up to 91 for GBM, and the README says so.
 - **smartcore `XGRegressor` is new.** The fallback is forust-ml behind the same `Forecaster` trait.
 - **polars Rust API changes between releases.** The version is pinned. The first build takes several minutes.
 - **The Islamic calendar table covers 2016–2027** and must be extended every year. Calendar functions return an error, never a silent default, when a date needs an event outside the table.
-- Series with short history are excluded by a minimum-history rule (`min_history_days`, default 365).
+- A series yields training rows only after 365 days of history, because of the 364-day lag (§7).
 
 ## 19. Left to the builder
 

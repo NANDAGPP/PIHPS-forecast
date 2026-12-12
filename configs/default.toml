@@ -8,8 +8,6 @@ processed_path = "data/processed/prices.parquet"
 # Longest gap (calendar days) bridged by carrying the last observed price forward. Must
 # cover the Lebaran closure, when PIHPS can go about 11 days without a price.
 max_ffill_days = 14
-# Series with less history than this are excluded from training.
-min_history_days = 365
 # The best-covered item of each commodity group.
 commodities = [
     "beras_kualitas_medium_i",
