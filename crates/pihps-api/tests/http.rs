@@ -102,6 +102,7 @@ async fn forecast_equals_what_the_evaluation_code_predicts() {
     assert_eq!(body["origin_date"], LAST_DAY);
     assert_eq!(body["target_date"], "2023-07-07");
     assert_eq!(body["model"]["name"], "ridge");
+    assert!(body["model"]["shrinkage_factor"].is_number());
 
     let artifact = artifact();
     let samples = Samples::build(&PRICES, chili(), artifact.horizon).unwrap();

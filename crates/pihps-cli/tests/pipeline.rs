@@ -19,7 +19,10 @@ fn write_config(dir: &Path) {
         ("reports/latest", in_dir("reports")),
         ("artifacts/models.json", in_dir("models.json")),
         ("min_items = 10", "min_items = 4".to_owned()),
-        ("initial_train_days = 730", "initial_train_days = 60".to_owned()),
+        (
+            "initial_train_days = 730",
+            "initial_train_days = 60".to_owned(),
+        ),
         ("refit_every_days = 91", "refit_every_days = 30".to_owned()),
         ("calibration_days = 365", "calibration_days = 30".to_owned()),
         ("shrinkage_days = 182", "shrinkage_days = 20".to_owned()),

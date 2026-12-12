@@ -1,0 +1,2462 @@
+{
+  "data_sha256": "0df316658a7f041cdd44b87265fdef038d53f952f8ca0a732de12845e5943786",
+  "protocol": {
+    "initial_train_days": 730,
+    "refit_every_days": 91,
+    "calibration_days": 365,
+    "interval_levels": [
+      0.8,
+      0.95
+    ]
+  },
+  "evaluations": [
+    {
+      "commodity": "beras_kualitas_medium_i",
+      "horizon": 1,
+      "forecasts": 49366,
+      "first_origin": "2021-01-03",
+      "last_origin": "2026-12-10",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 15.928396857797338,
+          "mape": 0.11220396579437492,
+          "smape": 0.11230211526622733,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8902442162690754,
+              "winkler": 178.14559773882118
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9462930080547621,
+              "winkler": 546.820373204135
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            {
+              "level": 0.95,
+              "lower": -0.00313308678254338,
+              "upper": 0.006430890330289429
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 910.6691499092393,
+          "mape": 6.263971028851518,
+          "smape": 6.612158400112461,
+          "skill": -56.17268084411424,
+          "p_value": 0.0,
+          "skill_incl_carried": -59.428438623746494,
+          "skill_lebaran": -45.50991772674321,
+          "skill_rest_of_year": -58.05015205410229,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.657556807946679,
+              "winkler": 4190.888046871955
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8433567513317378,
+              "winkler": 6848.214364267485
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.002962965130656414,
+              "upper": 0.07507602644035671
+            },
+            {
+              "level": 0.95,
+              "lower": -0.02000066670666989,
+              "upper": 0.1303618178632444
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 15.928396857797338,
+          "mape": 0.11220396579437492,
+          "smape": 0.11230211526622733,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8902442162690754,
+              "winkler": 178.14559773882118
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9462930080547621,
+              "winkler": 546.820373204135
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            {
+              "level": 0.95,
+              "lower": -0.00313308678254338,
+              "upper": 0.006430890330289429
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 15.928396857797338,
+          "mape": 0.11220396579437492,
+          "smape": 0.11230211526622733,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8902442162690754,
+              "winkler": 178.14559773882118
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9462930080547621,
+              "winkler": 546.820373204135
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            {
+              "level": 0.95,
+              "lower": -0.00313308678254338,
+              "upper": 0.006430890330289429
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "beras_kualitas_medium_i",
+      "horizon": 7,
+      "forecasts": 49264,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-12-04",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 46.53276159746023,
+          "mape": 0.32853493429605485,
+          "smape": 0.3298820560350753,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7975363479069287,
+              "winkler": 471.24542280182044
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9399323399529995,
+              "winkler": 977.619790133894
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.005813969865419821
+            },
+            {
+              "level": 0.95,
+              "lower": -0.0068429132324016664,
+              "upper": 0.015128881596300658
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 911.9228991457446,
+          "mape": 6.271659454945357,
+          "smape": 6.620584305632519,
+          "skill": -18.597437758680492,
+          "p_value": 4.5537675167689597e-41,
+          "skill_incl_carried": -18.90202366608804,
+          "skill_lebaran": -18.47258269154984,
+          "skill_rest_of_year": -18.615200249769888,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6530227513364151,
+              "winkler": 4248.298872111327
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8357823515739999,
+              "winkler": 7022.7757421795395
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.002919710103334694,
+              "upper": 0.07507602644035671
+            },
+            {
+              "level": 0.95,
+              "lower": -0.02000066670666989,
+              "upper": 0.13007360103793913
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 46.53276159746023,
+          "mape": 0.32853493429605485,
+          "smape": 0.3298820560350753,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7975363479069287,
+              "winkler": 471.24542280182044
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9399323399529995,
+              "winkler": 977.619790133894
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.005813969865419821
+            },
+            {
+              "level": 0.95,
+              "lower": -0.0068429132324016664,
+              "upper": 0.015128881596300658
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 46.53276159746023,
+          "mape": 0.32853493429605485,
+          "smape": 0.3298820560350753,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7975363479069287,
+              "winkler": 471.24542280182044
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9399323399529995,
+              "winkler": 977.619790133894
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.005813969865419821
+            },
+            {
+              "level": 0.95,
+              "lower": -0.0068429132324016664,
+              "upper": 0.015128881596300658
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "beras_kualitas_medium_i",
+      "horizon": 14,
+      "forecasts": 49094,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-27",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 80.35829347699757,
+          "mape": 0.5663022615850332,
+          "smape": 0.5700663896694003,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7841153736414805,
+              "winkler": 721.229182916994
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9332088294036781,
+              "winkler": 1400.9276566880005
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.009448889197932075
+            },
+            {
+              "level": 0.95,
+              "lower": -0.010300543066372729,
+              "upper": 0.025398190605610438
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 914.0746753627626,
+          "mape": 6.285074889044501,
+          "smape": 6.635237089743347,
+          "skill": -10.374988639155397,
+          "p_value": 1.0489257726541156e-20,
+          "skill_incl_carried": -10.472019410209693,
+          "skill_lebaran": -11.50264206872548,
+          "skill_rest_of_year": -10.23469138301447,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.646045703317511,
+              "winkler": 4325.750636964405
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.829325863097554,
+              "winkler": 7193.396664083853
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0028943580263636193,
+              "upper": 0.07463498138858071
+            },
+            {
+              "level": 0.95,
+              "lower": -0.02000066670666989,
+              "upper": 0.12957577197604975
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 80.35829347699757,
+          "mape": 0.5663022615850332,
+          "smape": 0.5700663896694003,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7841153736414805,
+              "winkler": 721.229182916994
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9332088294036781,
+              "winkler": 1400.9276566880005
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.009448889197932075
+            },
+            {
+              "level": 0.95,
+              "lower": -0.010300543066372729,
+              "upper": 0.025398190605610438
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 81.46072176393264,
+          "mape": 0.573521326299573,
+          "smape": 0.5772311596501848,
+          "skill": -0.013718911132061695,
+          "p_value": 0.07447836152485758,
+          "skill_incl_carried": -0.013360583905234868,
+          "skill_lebaran": -9.725246381542263e-7,
+          "skill_rest_of_year": -0.015417883705240776,
+          "mean_factor": 0.025000000000000005,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7813659118615931,
+              "winkler": 725.2527086871384
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9327938163048272,
+              "winkler": 1401.8509951501844
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.009448889197932075
+            },
+            {
+              "level": 0.95,
+              "lower": -0.010300543066372729,
+              "upper": 0.025398190605610438
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "beras_kualitas_medium_i",
+      "horizon": 28,
+      "forecasts": 48754,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-13",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 141.91057864743152,
+          "mape": 0.9957868510067356,
+          "smape": 1.0065454134278002,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7652765067329063,
+              "winkler": 1157.4140849424753
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.919152830435351,
+              "winkler": 2216.520582737001
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.003200002730670448,
+              "upper": 0.015220994010356037
+            },
+            {
+              "level": 0.95,
+              "lower": -0.014184634991956102,
+              "upper": 0.03597510245827884
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 918.4886433292351,
+          "mape": 6.312789397395509,
+          "smape": 6.665435388833071,
+          "skill": -5.472305673639497,
+          "p_value": 1.179541334873287e-10,
+          "skill_incl_carried": -5.51263800196258,
+          "skill_lebaran": -5.550019726632394,
+          "skill_rest_of_year": -5.460653477744813,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6281605438619428,
+              "winkler": 4498.551624643821
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8129951627663747,
+              "winkler": 7635.967904410553
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.07365290957476489
+            },
+            {
+              "level": 0.95,
+              "lower": -0.020067787557862517,
+              "upper": 0.1303618178632444
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 143.47763464911975,
+          "mape": 1.0063531511258665,
+          "smape": 1.0161193786277296,
+          "skill": -0.011042559452748568,
+          "p_value": 0.5646168203706385,
+          "skill_incl_carried": -0.010706129469746584,
+          "skill_lebaran": 0.0013787616046270212,
+          "skill_rest_of_year": -0.012787186192638078,
+          "mean_factor": 0.05000000000000001,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7563603085370637,
+              "winkler": 1158.2710459022585
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9178716172048634,
+              "winkler": 2211.834285045206
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.003200002730670448,
+              "upper": 0.015220994010356037
+            },
+            {
+              "level": 0.95,
+              "lower": -0.014184634991956102,
+              "upper": 0.03597510245827884
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 151.88388390130052,
+          "mape": 1.0619892695786,
+          "smape": 1.0714275230173593,
+          "skill": -0.0702788005582522,
+          "p_value": 0.19669015033127057,
+          "skill_incl_carried": -0.06778001654859778,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": -0.07987273350390778,
+          "mean_factor": 0.08333333333333333,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7347627140802719,
+              "winkler": 1253.7564610512006
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9149954242384626,
+              "winkler": 2278.6875974802865
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.0033389012655149486,
+              "upper": 0.015128881596300658
+            },
+            {
+              "level": 0.95,
+              "lower": -0.014225106075389057,
+              "upper": 0.034341543835716234
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "cabai_merah_keriting",
+      "horizon": 1,
+      "forecasts": 49361,
+      "first_origin": "2021-01-03",
+      "last_origin": "2026-12-10",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 1608.9179195689755,
+          "mape": 3.1612769347843,
+          "smape": 3.1620139463676304,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8008801729462631,
+              "winkler": 10742.95491957904
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.950869878525839,
+              "winkler": 19724.52942531585
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.04707542872332962,
+              "upper": 0.048929920043147675
+            },
+            {
+              "level": 0.95,
+              "lower": -0.1006927899545978,
+              "upper": 0.11534758954398894
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 17067.87130050006,
+          "mape": 35.39312102385674,
+          "smape": 34.54560108682065,
+          "skill": -9.608292127837382,
+          "p_value": 0.0,
+          "skill_incl_carried": -10.026915692889254,
+          "skill_lebaran": -4.655116601883172,
+          "skill_rest_of_year": -10.495188351488533,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7025684578958205,
+              "winkler": 127021.99717240762
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8561354745727816,
+              "winkler": 190168.85572316247
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.45606627431208613,
+              "upper": 0.5439618125929767
+            },
+            {
+              "level": 0.95,
+              "lower": -0.651513255282793,
+              "upper": 1.0152486112582086
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 1610.0662784604237,
+          "mape": 3.1634259874376665,
+          "smape": 3.1640132641890384,
+          "skill": -0.0007137461007058477,
+          "p_value": 4.700050995369878e-6,
+          "skill_incl_carried": -0.0008207016981263138,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": -0.0008391109880245828,
+          "mean_factor": 0.024999999999999998,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8006228124356599,
+              "winkler": 10738.970795433343
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9509213506279597,
+              "winkler": 19721.4468603254
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.04725288485054513,
+              "upper": 0.0487001859856914
+            },
+            {
+              "level": 0.95,
+              "lower": -0.10116701377513115,
+              "upper": 0.11494891740069457
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 1610.1623164025182,
+          "mape": 3.162048064187407,
+          "smape": 3.1632065268078033,
+          "skill": -0.0007734371147261054,
+          "p_value": 0.01941272487252435,
+          "skill_incl_carried": -0.008278924561106127,
+          "skill_lebaran": 0.006542863941737642,
+          "skill_rest_of_year": -0.0020800427205012184,
+          "mean_factor": 0.18333333333333332,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8006228124356599,
+              "winkler": 10622.828611707919
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9510757669343216,
+              "winkler": 19513.124292264423
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.04613904489054581,
+              "upper": 0.0481735394107736
+            },
+            {
+              "level": 0.95,
+              "lower": -0.09933889654406669,
+              "upper": 0.11245839076248898
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "cabai_merah_keriting",
+      "horizon": 7,
+      "forecasts": 49259,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-12-04",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 4807.527313892166,
+          "mape": 9.597699338937254,
+          "smape": 9.49131609726149,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8004648760330578,
+              "winkler": 26168.063050504836
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9485795454545455,
+              "winkler": 40195.687611989146
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.14253923306406036,
+              "upper": 0.1555099306328078
+            },
+            {
+              "level": 0.95,
+              "lower": -0.2570637935984849,
+              "upper": 0.27057492413015005
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 17070.35845465054,
+          "mape": 35.40791214064707,
+          "smape": 34.543568271612116,
+          "skill": -2.550756415948557,
+          "p_value": 1.6343285257459544e-44,
+          "skill_incl_carried": -2.533650520753626,
+          "skill_lebaran": -0.9186158828083302,
+          "skill_rest_of_year": -2.838875081050067,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6980113636363636,
+              "winkler": 128119.99483771743
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8513429752066116,
+              "winkler": 195635.85535134343
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.45935691646106674,
+              "upper": 0.5236024285167729
+            },
+            {
+              "level": 0.95,
+              "lower": -0.6523251860396897,
+              "upper": 1.0165153556588065
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 4750.403306703057,
+          "mape": 9.468717947612838,
+          "smape": 9.380797800821618,
+          "skill": 0.011882201277159554,
+          "p_value": 0.08274408701789851,
+          "skill_incl_carried": 0.010882170237691335,
+          "skill_lebaran": 0.04034620720061277,
+          "skill_rest_of_year": 0.006879182596656763,
+          "mean_factor": 0.6041666666666666,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8002582644628099,
+              "winkler": 25347.10703740284
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9486828512396694,
+              "winkler": 39125.93078715924
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.13885422393821217,
+              "upper": 0.1537454262634676
+            },
+            {
+              "level": 0.95,
+              "lower": -0.24477196880953028,
+              "upper": 0.26910568634688203
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 4553.4649145170715,
+          "mape": 9.079140466571923,
+          "smape": 9.024143060052333,
+          "skill": 0.05284679270379555,
+          "p_value": 9.176439431051923e-6,
+          "skill_incl_carried": 0.051962308215702135,
+          "skill_lebaran": 0.12886861957851525,
+          "skill_rest_of_year": 0.039403564559682636,
+          "mean_factor": 0.6333333333333332,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.800206611570248,
+              "winkler": 24241.97075324469
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9483212809917355,
+              "winkler": 37180.266763787375
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.13240983786178387,
+              "upper": 0.14586926253930227
+            },
+            {
+              "level": 0.95,
+              "lower": -0.23700475059837928,
+              "upper": 0.2576061255563811
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "cabai_merah_keriting",
+      "horizon": 14,
+      "forecasts": 49089,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-27",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 7182.6256126261615,
+          "mape": 14.527814383241285,
+          "smape": 14.250737310175454,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7983398184176395,
+              "winkler": 37754.10263591213
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9463813229571985,
+              "winkler": 55993.88594945675
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.22793206804600533,
+              "upper": 0.24020780768547212
+            },
+            {
+              "level": 0.95,
+              "lower": -0.36021677146528697,
+              "upper": 0.38299225225610556
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 17079.4327426398,
+          "mape": 35.43960362538584,
+          "smape": 34.554071361563786,
+          "skill": -1.3778815246358218,
+          "p_value": 2.2785749367931385e-17,
+          "skill_incl_carried": -1.3496112361203183,
+          "skill_lebaran": -0.4564322959382645,
+          "skill_rest_of_year": -1.5188493727202093,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6927626459143968,
+              "winkler": 129896.97953428543
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8470817120622568,
+              "winkler": 203314.47177506165
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.4644212752412838,
+              "upper": 0.5214883295100297
+            },
+            {
+              "level": 0.95,
+              "lower": -0.6523251860396897,
+              "upper": 1.020360091768362
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 7030.548439377247,
+          "mape": 14.174006312806092,
+          "smape": 13.944483581864677,
+          "skill": 0.02117292219457767,
+          "p_value": 0.05080107912460461,
+          "skill_incl_carried": 0.02078641096130973,
+          "skill_lebaran": 0.061493724476066935,
+          "skill_rest_of_year": 0.015028138394567181,
+          "mean_factor": 0.6666666666666666,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7993514915693904,
+              "winkler": 36265.18955997411
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9456290531776913,
+              "winkler": 54153.83169472698
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.21421229484815013,
+              "upper": 0.2298139995774951
+            },
+            {
+              "level": 0.95,
+              "lower": -0.3434831408247727,
+              "upper": 0.38417443825486874
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 6748.481639349996,
+          "mape": 13.638929433078939,
+          "smape": 13.44128856544937,
+          "skill": 0.0604436311580816,
+          "p_value": 0.00045725590645179605,
+          "skill_incl_carried": 0.0625357526263769,
+          "skill_lebaran": 0.1280601832514705,
+          "skill_rest_of_year": 0.05007724078664921,
+          "mean_factor": 0.6583333333333334,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7947341115434501,
+              "winkler": 35398.22331175561
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9424902723735409,
+              "winkler": 53070.08663788213
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.2115210031433019,
+              "upper": 0.22276787122504657
+            },
+            {
+              "level": 0.95,
+              "lower": -0.3391627257433085,
+              "upper": 0.3549861771215114
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "cabai_merah_keriting",
+      "horizon": 28,
+      "forecasts": 48749,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-13",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 10005.532498854522,
+          "mape": 20.419536168889163,
+          "smape": 19.927644322849076,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.789236964593902,
+              "winkler": 53409.71760499485
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.932953297421683,
+              "winkler": 82644.65369609647
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.2876820724517799,
+              "upper": 0.3504829736908128
+            },
+            {
+              "level": 0.95,
+              "lower": -0.5080547220538891,
+              "upper": 0.5306282510621703
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 17113.417041265893,
+          "mape": 35.52538061088449,
+          "smape": 34.619155723381546,
+          "skill": -0.7103954280519418,
+          "p_value": 6.858282815420565e-7,
+          "skill_incl_carried": -0.697134889278554,
+          "skill_lebaran": -0.30914965244004966,
+          "skill_rest_of_year": -0.7584285766117205,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6873332984676533,
+              "winkler": 132576.9029591569
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.839888081167303,
+              "winkler": 215980.4749045439
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.45920938411485507,
+              "upper": 0.5359615970375327
+            },
+            {
+              "level": 0.95,
+              "lower": -0.6538210081311293,
+              "upper": 1.0276731039766398
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 9550.937945429527,
+          "mape": 19.399546043584706,
+          "smape": 18.96596743645483,
+          "skill": 0.04543431881082183,
+          "p_value": 0.008793875037184653,
+          "skill_incl_carried": 0.04684208812699597,
+          "skill_lebaran": 0.07789446063967664,
+          "skill_rest_of_year": 0.04154543834142721,
+          "mean_factor": 0.7416666666666666,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7922441294911354,
+              "winkler": 49949.494728583966
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9259714450081062,
+              "winkler": 79075.53523588089
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.25635039429635803,
+              "upper": 0.3550767559832296
+            },
+            {
+              "level": 0.95,
+              "lower": -0.4675795248130542,
+              "upper": 0.5403638236162507
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 9477.100203960355,
+          "mape": 19.384292228778367,
+          "smape": 18.925362968813303,
+          "skill": 0.05281401014435394,
+          "p_value": 0.0025429711905208398,
+          "skill_incl_carried": 0.0551529420890865,
+          "skill_lebaran": 0.08524500407845448,
+          "skill_rest_of_year": 0.048896091315020596,
+          "mean_factor": 0.5583333333333332,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.787824904555201,
+              "winkler": 50145.72636481708
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9328748496417552,
+              "winkler": 77526.0084368312
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.27035713658832705,
+              "upper": 0.3553612613517032
+            },
+            {
+              "level": 0.95,
+              "lower": -0.48182902959669566,
+              "upper": 0.536777726085969
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "bawang_merah_ukuran_sedang",
+      "horizon": 1,
+      "forecasts": 49365,
+      "first_origin": "2021-01-03",
+      "last_origin": "2026-12-10",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 491.6411574381496,
+          "mape": 1.2139464323488838,
+          "smape": 1.216269087085772,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7987596181064875,
+              "winkler": 3915.180091888404
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9473223706219923,
+              "winkler": 7530.483121385319
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.019871424431323174,
+              "upper": 0.014925650216675024
+            },
+            {
+              "level": 0.95,
+              "lower": -0.04573592418170808,
+              "upper": 0.04239580265219775
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 8132.0133896389825,
+          "mape": 20.859040564406527,
+          "smape": 20.618410003706266,
+          "skill": -15.540546426205218,
+          "p_value": 0.0,
+          "skill_incl_carried": -16.212075662323407,
+          "skill_lebaran": -10.525396144603203,
+          "skill_rest_of_year": -16.33323717646448,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6588177770915361,
+              "winkler": 56992.20887782312
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8161043773643172,
+              "winkler": 97993.32127204745
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.28720130302042934,
+              "upper": 0.21056476910735
+            },
+            {
+              "level": 0.95,
+              "lower": -0.4465635807395212,
+              "upper": 0.3205149625242889
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 491.6411574381496,
+          "mape": 1.2139464323488838,
+          "smape": 1.216269087085772,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7987596181064875,
+              "winkler": 3915.180091888404
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9473223706219923,
+              "winkler": 7530.483121385319
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.019871424431323174,
+              "upper": 0.014925650216675024
+            },
+            {
+              "level": 0.95,
+              "lower": -0.04573592418170808,
+              "upper": 0.04239580265219775
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 491.93844936733234,
+          "mape": 1.214622175096116,
+          "smape": 1.2169620269648846,
+          "skill": -0.0006046929242700116,
+          "p_value": 0.0009378731024477069,
+          "skill_incl_carried": -0.0014613226669120127,
+          "skill_lebaran": -0.00362068255489989,
+          "skill_rest_of_year": -0.0001267186696078948,
+          "mean_factor": 0.008333333333333333,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.798708149978126,
+              "winkler": 3912.1118001700056
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9472966365578116,
+              "winkler": 7527.545728608263
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.019802627296179764,
+              "upper": 0.014474521915878502
+            },
+            {
+              "level": 0.95,
+              "lower": -0.04573592418170808,
+              "upper": 0.04239580265219775
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "bawang_merah_ukuran_sedang",
+      "horizon": 7,
+      "forecasts": 49263,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-12-04",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 1719.0693702007882,
+          "mape": 4.209630241186744,
+          "smape": 4.222982682453305,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7953670944916458,
+              "winkler": 10904.703808316432
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.941042791106061,
+              "winkler": 18923.331165277275
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.06418934307760563,
+              "upper": 0.04513570752197984
+            },
+            {
+              "level": 0.95,
+              "lower": -0.10832556239935556,
+              "upper": 0.10113450259636778
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 8140.289835547493,
+          "mape": 20.875371588500034,
+          "smape": 20.636334758781537,
+          "skill": -3.7352887420690317,
+          "p_value": 9.400843350765571e-35,
+          "skill_incl_carried": -3.757192021473828,
+          "skill_lebaran": -2.612917905115826,
+          "skill_rest_of_year": -3.8949626073451347,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6519639490741936,
+              "winkler": 57614.87235841211
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8129018929318493,
+              "winkler": 102237.73526540789
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.28896885898673813,
+              "upper": 0.20346092000438495
+            },
+            {
+              "level": 0.95,
+              "lower": -0.4472905620065024,
+              "upper": 0.3170491407570574
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 1628.8833061377404,
+          "mape": 4.016904296884088,
+          "smape": 4.027935432855622,
+          "skill": 0.05246214354486112,
+          "p_value": 0.000680467648321531,
+          "skill_incl_carried": 0.048906818202349656,
+          "skill_lebaran": 0.006680211965333638,
+          "skill_rest_of_year": 0.05900776079327508,
+          "mean_factor": 0.5541666666666667,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7993957079771712,
+              "winkler": 9853.871337085035
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.945536244609147,
+              "winkler": 17129.669562309704
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.06097120132925733,
+              "upper": 0.041484240924347666
+            },
+            {
+              "level": 0.95,
+              "lower": -0.09891502294370035,
+              "upper": 0.09222862402555766
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 1657.1104161153303,
+          "mape": 4.079364299484281,
+          "smape": 4.078976937288168,
+          "skill": 0.03604214882743273,
+          "p_value": 0.05729381190656861,
+          "skill_incl_carried": 0.029425533437127394,
+          "skill_lebaran": -0.006778421755273323,
+          "skill_rest_of_year": 0.04220761158355801,
+          "mean_factor": 0.4583333333333333,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8019781525191747,
+              "winkler": 10200.154376929517
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9427213800583633,
+              "winkler": 17931.68396216705
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.05939675832028316,
+              "upper": 0.03489218298031134
+            },
+            {
+              "level": 0.95,
+              "lower": -0.09646003506627163,
+              "upper": 0.07815223405248406
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "bawang_merah_ukuran_sedang",
+      "horizon": 14,
+      "forecasts": 49093,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-27",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 2934.924105354791,
+          "mape": 7.1973076321519,
+          "smape": 7.194563449453022,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7945944543874666,
+              "winkler": 17774.278094299818
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9330531994916089,
+              "winkler": 29857.870582032236
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.11166186391914934,
+              "upper": 0.07696104113612812
+            },
+            {
+              "level": 0.95,
+              "lower": -0.17294492941320924,
+              "upper": 0.14637729807435917
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 8152.482620235563,
+          "mape": 20.897066548344284,
+          "smape": 20.66149454511405,
+          "skill": -1.7777490414015467,
+          "p_value": 3.254006802491574e-14,
+          "skill_incl_carried": -1.7761878372336901,
+          "skill_lebaran": -1.4999799501544047,
+          "skill_rest_of_year": -1.810634555165978,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.64477472570228,
+              "winkler": 58440.228129042036
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8097164941768474,
+              "winkler": 108348.17182333034
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.2920935494276638,
+              "upper": 0.1978257433299202
+            },
+            {
+              "level": 0.95,
+              "lower": -0.44913473632905926,
+              "upper": 0.31237468504215293
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 2751.861439120617,
+          "mape": 6.784409911589191,
+          "smape": 6.778681154861688,
+          "skill": 0.06237390121951536,
+          "p_value": 0.01721829308878352,
+          "skill_incl_carried": 0.05923915046368389,
+          "skill_lebaran": 0.05284934575282396,
+          "skill_rest_of_year": 0.0635116426008463,
+          "mean_factor": 0.5833333333333334,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7978886208595959,
+              "winkler": 15963.489064310925
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9410422016444894,
+              "winkler": 26101.000517328182
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.10075628508302933,
+              "upper": 0.061857755572699374
+            },
+            {
+              "level": 0.95,
+              "lower": -0.15472300315244253,
+              "upper": 0.13933892377131699
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 2832.201097747901,
+          "mape": 6.976337299723986,
+          "smape": 6.927100988023661,
+          "skill": 0.03500022621350629,
+          "p_value": 0.37956043197916167,
+          "skill_incl_carried": 0.03121861927835934,
+          "skill_lebaran": -0.04692787370444007,
+          "skill_rest_of_year": 0.044810597642652494,
+          "mean_factor": 0.48750000000000004,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8037766191995435,
+              "winkler": 16936.56681501998
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9331828910849999,
+              "winkler": 28967.652318326167
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.09854549181039582,
+              "upper": 0.05106377487390361
+            },
+            {
+              "level": 0.95,
+              "lower": -0.1495724425583922,
+              "upper": 0.11378560560119055
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "bawang_merah_ukuran_sedang",
+      "horizon": 28,
+      "forecasts": 48753,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-13",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 4821.70335201451,
+          "mape": 11.989842912849126,
+          "smape": 11.859723445043734,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.787214014903909,
+              "winkler": 28196.541076668316
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9180023532487906,
+              "winkler": 45904.58218350553
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.19237189264745608,
+              "upper": 0.12699969076130735
+            },
+            {
+              "level": 0.95,
+              "lower": -0.2706194308523866,
+              "upper": 0.2059499947843566
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 8170.10168809787,
+          "mape": 20.91667135531723,
+          "smape": 20.693008248310136,
+          "skill": -0.6944430404836908,
+          "p_value": 0.00012363628545213583,
+          "skill_incl_carried": -0.6903079226622078,
+          "skill_lebaran": -0.7379991440439773,
+          "skill_rest_of_year": -0.689923784365416,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6278467773565172,
+              "winkler": 60140.474736211865
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.804131258988103,
+              "winkler": 117292.49585020659
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.29763240330494867,
+              "upper": 0.19290366612449183
+            },
+            {
+              "level": 0.95,
+              "lower": -0.45407280717354226,
+              "upper": 0.3112163852786125
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 4394.156306328055,
+          "mape": 10.88916101293283,
+          "smape": 10.827129230400267,
+          "skill": 0.08867137077353082,
+          "p_value": 0.061757380424739536,
+          "skill_incl_carried": 0.08750103582302404,
+          "skill_lebaran": 0.029487928497965665,
+          "skill_rest_of_year": 0.09484086876704811,
+          "mean_factor": 0.6041666666666669,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.785174532618643,
+              "winkler": 24826.0926835919
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9308929271800235,
+              "winkler": 37317.20498863855
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.16657516938461914,
+              "upper": 0.08467635310262855
+            },
+            {
+              "level": 0.95,
+              "lower": -0.2305911407491349,
+              "upper": 0.20413321956500913
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 4691.328403761298,
+          "mape": 11.62660399885944,
+          "smape": 11.435433904443185,
+          "skill": 0.027039189003351005,
+          "p_value": 0.5731952937622875,
+          "skill_incl_carried": 0.02326824870930544,
+          "skill_lebaran": -0.15175474276258227,
+          "skill_rest_of_year": 0.045597892912907945,
+          "mean_factor": 0.43749999999999994,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7898548829912407,
+              "winkler": 27584.982349815273
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9137926526343313,
+              "winkler": 46284.005592461224
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.17192599305047196,
+              "upper": 0.07977225651562492
+            },
+            {
+              "level": 0.95,
+              "lower": -0.23496937283154928,
+              "upper": 0.18231588001127774
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "horizon": 1,
+      "forecasts": 49222,
+      "first_origin": "2021-01-03",
+      "last_origin": "2026-12-10",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 45.98238390256988,
+          "mape": 0.20815818545191966,
+          "smape": 0.20912437443271797,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8751644270201955,
+              "winkler": 421.6436500144579
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9527739805524748,
+              "winkler": 1310.186316051746
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            {
+              "level": 0.95,
+              "lower": -0.005708864220320464,
+              "upper": 0.009763927530554058
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 2533.449626515396,
+          "mape": 11.27186210159524,
+          "smape": 12.24439000243124,
+          "skill": -54.09609140499142,
+          "p_value": 4.1708244841143395e-243,
+          "skill_incl_carried": -55.78064429201536,
+          "skill_lebaran": -55.89682674036768,
+          "skill_rest_of_year": -53.87652748764418,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6602873281576436,
+              "winkler": 13715.105780665745
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8425369477186557,
+              "winkler": 21620.368690074207
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.016698475678461815,
+              "upper": 0.10560261709951213
+            },
+            {
+              "level": 0.95,
+              "lower": -0.016298381733118816,
+              "upper": 0.13666455445655856
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 45.98238390256988,
+          "mape": 0.20815818545191966,
+          "smape": 0.20912437443271797,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8751644270201955,
+              "winkler": 421.6436500144579
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9527739805524748,
+              "winkler": 1310.186316051746
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            {
+              "level": 0.95,
+              "lower": -0.005708864220320464,
+              "upper": 0.009763927530554058
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 45.98238390256988,
+          "mape": 0.20815818545191966,
+          "smape": 0.20912437443271797,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8751644270201955,
+              "winkler": 421.6436500144579
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9527739805524748,
+              "winkler": 1310.186316051746
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            {
+              "level": 0.95,
+              "lower": -0.005708864220320464,
+              "upper": 0.009763927530554058
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "horizon": 7,
+      "forecasts": 49116,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-12-04",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 150.30078307356703,
+          "mape": 0.679224666707736,
+          "smape": 0.6880658746137784,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8090233737996014,
+              "winkler": 1094.5904121236897
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9519064012631688,
+              "winkler": 2499.2721633093743
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.002181025946359938,
+              "upper": 0.008247469430017418
+            },
+            {
+              "level": 0.95,
+              "lower": -0.011169014471359706,
+              "upper": 0.025032542121727987
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 2535.8053942014176,
+          "mape": 11.280616251583345,
+          "smape": 12.253325013516978,
+          "skill": -15.871538140691047,
+          "p_value": 3.250328177952639e-28,
+          "skill_incl_carried": -16.062071665660564,
+          "skill_lebaran": -18.321507928364323,
+          "skill_rest_of_year": -15.5664379944692,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6567183495974944,
+              "winkler": 13847.582315409189
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8376258638987394,
+              "winkler": 22071.747084550625
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.01680711831638071,
+              "upper": 0.1060452127061442
+            },
+            {
+              "level": 0.95,
+              "lower": -0.016298381733118816,
+              "upper": 0.13939026424413647
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 150.30078307356703,
+          "mape": 0.679224666707736,
+          "smape": 0.6880658746137784,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8090233737996014,
+              "winkler": 1094.5904121236897
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9519064012631688,
+              "winkler": 2499.2721633093743
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.002181025946359938,
+              "upper": 0.008247469430017418
+            },
+            {
+              "level": 0.95,
+              "lower": -0.011169014471359706,
+              "upper": 0.025032542121727987
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 150.30078307356703,
+          "mape": 0.679224666707736,
+          "smape": 0.6880658746137784,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8090233737996014,
+              "winkler": 1094.5904121236897
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9519064012631688,
+              "winkler": 2499.2721633093743
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.002181025946359938,
+              "upper": 0.008247469430017418
+            },
+            {
+              "level": 0.95,
+              "lower": -0.011169014471359706,
+              "upper": 0.025032542121727987
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "horizon": 14,
+      "forecasts": 48946,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-27",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 262.03121385126593,
+          "mape": 1.1806421870197445,
+          "smape": 1.2017824885482857,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8013415490211372,
+              "winkler": 1671.8534077517716
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9506798741647817,
+              "winkler": 3595.151077044089
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.0046189458562935215,
+              "upper": 0.015345569674661164
+            },
+            {
+              "level": 0.95,
+              "lower": -0.017167803622365696,
+              "upper": 0.04000533461369926
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 2541.5269924937493,
+          "mape": 11.302690315140913,
+          "smape": 12.277564330624063,
+          "skill": -8.699329156778894,
+          "p_value": 1.0214665810087274e-14,
+          "skill_incl_carried": -8.80547567736929,
+          "skill_lebaran": -10.300195874855836,
+          "skill_rest_of_year": -8.502713443474189,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6474533967709227,
+              "winkler": 14134.483873444578
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8294204820216832,
+              "winkler": 22643.255673370615
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.01680711831638071,
+              "upper": 0.10704179382497081
+            },
+            {
+              "level": 0.95,
+              "lower": -0.014862319679317603,
+              "upper": 0.14024889241525296
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 269.06492406632725,
+          "mape": 1.2156342415662398,
+          "smape": 1.2318259922400865,
+          "skill": -0.02684302420189444,
+          "p_value": 0.285292202400351,
+          "skill_incl_carried": -0.026191782712618794,
+          "skill_lebaran": -0.0007668993473886054,
+          "skill_rest_of_year": -0.03013900185962526,
+          "mean_factor": 0.03333333333333333,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.819878844603905,
+              "winkler": 1584.6283204729784
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9536437615370615,
+              "winkler": 3544.168725237777
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.0046189458562935215,
+              "upper": 0.015345569674661164
+            },
+            {
+              "level": 0.95,
+              "lower": -0.017167803622365696,
+              "upper": 0.04000533461369926
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 262.03121385126593,
+          "mape": 1.1806421870197445,
+          "smape": 1.2017824885482857,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 0.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8013415490211372,
+              "winkler": 1671.8534077517716
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9506798741647817,
+              "winkler": 3595.151077044089
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.0046189458562935215,
+              "upper": 0.015345569674661164
+            },
+            {
+              "level": 0.95,
+              "lower": -0.017167803622365696,
+              "upper": 0.04000533461369926
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "horizon": 28,
+      "forecasts": 48603,
+      "first_origin": "2020-12-31",
+      "last_origin": "2026-11-13",
+      "models": [
+        {
+          "model": "naive",
+          "mae": 459.9809274561431,
+          "mape": 2.0599582862717165,
+          "smape": 2.108698609928186,
+          "skill": 0.0,
+          "p_value": 1.0,
+          "skill_incl_carried": 0.0,
+          "skill_lebaran": 0.0,
+          "skill_rest_of_year": 0.0,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7884307918119152,
+              "winkler": 2736.0894208225127
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.942363641129138,
+              "winkler": 5246.968738532283
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.006872879287762146,
+              "upper": 0.02910001648644034
+            },
+            {
+              "level": 0.95,
+              "lower": -0.024794658613215503,
+              "upper": 0.05844359587007375
+            }
+          ]
+        },
+        {
+          "model": "seasonal_naive",
+          "mae": 2554.388052707502,
+          "mape": 11.35250022511193,
+          "smape": 12.333090859787358,
+          "skill": -4.553247754932296,
+          "p_value": 3.099683780944452e-8,
+          "skill_incl_carried": -4.610977570146852,
+          "skill_lebaran": -3.476884654551996,
+          "skill_rest_of_year": -4.766711499224145,
+          "mean_factor": 1.0,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.6313789217099572,
+              "winkler": 14605.45965842599
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.8140644248158729,
+              "winkler": 23530.226584634613
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": 0.018018505502677563,
+              "upper": 0.10734155493596376
+            },
+            {
+              "level": 0.95,
+              "lower": -0.010050335853501124,
+              "upper": 0.14187911607664283
+            }
+          ]
+        },
+        {
+          "model": "ridge",
+          "mae": 502.77682301630944,
+          "mape": 2.2619847678472094,
+          "smape": 2.2739417382539684,
+          "skill": -0.09303841312908934,
+          "p_value": 0.17712728490430807,
+          "skill_incl_carried": -0.09159572613796518,
+          "skill_lebaran": 0.050295245861321725,
+          "skill_rest_of_year": -0.1211761951163095,
+          "mean_factor": 0.09999999999999999,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.8066993421225067,
+              "winkler": 2651.1978242068926
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9445128823421487,
+              "winkler": 5265.840170752878
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.006872879287762146,
+              "upper": 0.02910001648644034
+            },
+            {
+              "level": 0.95,
+              "lower": -0.024794658613215503,
+              "upper": 0.05844359587007375
+            }
+          ]
+        },
+        {
+          "model": "gbm",
+          "mae": 469.23462095151297,
+          "mape": 2.1001854672733176,
+          "smape": 2.1474166092069376,
+          "skill": -0.0201175591052134,
+          "p_value": 0.025249813633324687,
+          "skill_incl_carried": -0.021099827134809734,
+          "skill_lebaran": -0.0163660974257136,
+          "skill_rest_of_year": -0.020937076496147178,
+          "mean_factor": 0.075,
+          "intervals": [
+            {
+              "level": 0.8,
+              "coverage": 0.7718396980578198,
+              "winkler": 2821.433105305908
+            },
+            {
+              "level": 0.95,
+              "coverage": 0.9400833486226509,
+              "winkler": 5402.892170906275
+            }
+          ],
+          "latest_offsets": [
+            {
+              "level": 0.8,
+              "lower": -0.010152371464018373,
+              "upper": 0.028641575963384014
+            },
+            {
+              "level": 0.95,
+              "lower": -0.027660640374881137,
+              "upper": 0.058307971386934554
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

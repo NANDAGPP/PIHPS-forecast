@@ -60,13 +60,8 @@ pub fn train(config: &Config) -> Result<()> {
     );
     let models = train_best(&prices, &report.evaluations, config)?;
     for artifact in &models {
-        println!(
-            "{} at {}: {} (factor {})",
-            artifact.commodity,
-            artifact.horizon,
-            artifact.model.model.kind(),
-            artifact.model.factor
-        );
+        let kind = artifact.model.model.kind();
+        println!("{} at {}: {kind}", artifact.commodity, artifact.horizon);
     }
     let path = &config.output.artifacts_path;
     Artifacts {
@@ -79,8 +74,7 @@ pub fn train(config: &Config) -> Result<()> {
 }
 
 pub fn serve(config: &Config, address: &str) -> Result<()> {
-    let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info,tower_http=debug"));
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     tracing_subscriber::fmt().with_env_filter(filter).init();
 
     let (prices, _) = read_prices(config)?;

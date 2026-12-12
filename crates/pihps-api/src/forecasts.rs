@@ -74,8 +74,10 @@ pub struct Interval {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ServedModel {
     pub name: ModelKind,
-    /// 0 means the forecast equals the last price, 1 that the model is fully trusted.
-    pub shrinkage_factor: f64,
+    /// How far a learned model is trusted: 0 gives the last price, 1 the model's own
+    /// forecast. Absent for the baselines, which have nothing to shrink.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shrinkage_factor: Option<f64>,
     pub trained_until: NaiveDate,
 }
 
@@ -176,6 +178,7 @@ fn newest_forecasts(
     let newest = newest_rows(&complete_rows(&features)?)?;
 
     let matrix = FeatureMatrix::from_frame(&newest, feature_columns())?;
+    let kind = artifact.model.model.kind();
     let predictions = artifact.model.predict(&matrix)?;
     let provinces = newest.column("province")?.str()?;
     let origins = newest.column("date")?.date()?;
@@ -212,8 +215,8 @@ fn newest_forecasts(
                 })
                 .collect(),
             model: ServedModel {
-                name: artifact.model.model.kind(),
-                shrinkage_factor: artifact.model.factor,
+                name: kind,
+                shrinkage_factor: kind.is_learned().then_some(artifact.model.factor),
                 trained_until: artifact.trained_until,
             },
         });

@@ -12,19 +12,26 @@ use axum::{Json, Router};
 use chrono::{NaiveDate, Utc};
 use pihps_core::{CommodityId, CoreError, Horizon, ProvinceId};
 use serde::{Deserialize, Serialize};
-use tower_http::trace::TraceLayer;
+use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
+use tracing::Level;
 
 use crate::forecasts::{Forecast, ForecastTable, LookupError};
 
 type Table = State<Arc<ForecastTable>>;
 
 pub fn router(table: Arc<ForecastTable>) -> Router {
+    // One line per request: what was asked, the status and how long it took.
+    let log_requests = TraceLayer::new_for_http()
+        .make_span_with(DefaultMakeSpan::new().level(Level::INFO))
+        .on_request(())
+        .on_eos(())
+        .on_response(DefaultOnResponse::new().level(Level::INFO));
     Router::new()
         .route("/forecast", get(forecast))
         .route("/health", get(health))
         .route("/metadata", get(metadata))
         .fallback(unknown_path)
-        .layer(TraceLayer::new_for_http())
+        .layer(log_requests)
         .with_state(table)
 }
 
