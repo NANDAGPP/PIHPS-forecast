@@ -10,6 +10,7 @@ publish = false
 [workspace.dependencies]
 chrono = { version = "0.4.46", features = ["serde"] }
 flate2 = "1.1.11"
+pihps-core = { path = "crates/pihps-core" }
 rand = "0.10.5"
 rand_chacha = "0.10.0"
 rand_distr = "0.6.0"
