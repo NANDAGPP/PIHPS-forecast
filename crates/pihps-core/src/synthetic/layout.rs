@@ -1,213 +1,240 @@
-//! Prices in the layout of a PIHPS "Tabel Harga Berdasarkan Daerah" download.
+//! Reports in the layout of the raw PIHPS snapshot.
 //!
-//! Confirmed against a real file: one row per commodity group (Roman numeral) followed by
-//! its items (`1`, `2`, ...), one column per reporting day, and prices as text with
-//! thousands separators (`16,550`).
+//! One JSON file per item and month. Each row is a region, with one text cell per weekday:
+//! `"09/05/2022": "45,000"`, or `"-"` when there was no report.
 
-use chrono::{Datelike, NaiveDate, Weekday};
+use std::fs::{self, File};
+use std::ops::Range;
+use std::path::{Path, PathBuf};
 
-use super::prices::{DailySeries, days, round_to_price_step};
+use chrono::{Datelike, NaiveDate};
+use flate2::Compression;
+use flate2::write::GzEncoder;
+use serde_json::{Map, Value, json};
+
+use super::prices::round_to_price_step;
+use super::reports::{ReportRow, ReportTable};
 use super::ymd;
-use crate::{CommodityId, CoreError, Level, ProvinceId, SeriesKey};
+use crate::{CommodityId, CoreError};
 
-const HEADER: [&str; 2] = ["No", "Komoditas (Rp)"];
+const TRADITIONAL_MARKET: u32 = 1;
+const NO_REPORT: &str = "-";
 
-/// One region's table as a PIHPS download contains it.
+const NATIONAL_AVERAGE: &str = "Semua Provinsi";
+const NATIONAL_LEVEL: u8 = 0;
+const PROVINCE_LEVEL: u8 = 1;
+
+/// The content of one raw file.
 #[derive(Debug, Clone, PartialEq)]
-pub struct RawRegionTable {
-    pub province: ProvinceId,
-    pub dates: Vec<NaiveDate>,
-    pub rows: Vec<RawRow>,
+pub struct RawMonth {
+    pub commodity: CommodityId,
+    pub year: i32,
+    pub month: u32,
+    pub regions: Vec<RawRegion>,
 }
 
-/// One commodity, with a text cell per date.
+/// One row: the national average or a province.
 #[derive(Debug, Clone, PartialEq)]
-pub struct RawRow {
-    pub number: String,
+pub struct RawRegion {
     pub name: String,
-    pub cells: Vec<String>,
+    /// 0 for the national average, 1 for a province.
+    pub level: u8,
+    pub prices: Vec<(NaiveDate, Option<f64>)>,
 }
 
-impl RawRegionTable {
-    /// The table as spreadsheet cells, header row first.
-    pub fn to_grid(&self) -> Vec<Vec<String>> {
-        let mut header = HEADER.map(str::to_owned).to_vec();
-        header.extend(self.dates.iter().copied().map(format_pihps_date));
-
-        let mut grid = vec![header];
-        grid.extend(self.rows.iter().map(|row| {
-            let mut line = vec![row.number.clone(), row.name.clone()];
-            line.extend_from_slice(&row.cells);
-            line
-        }));
-        grid
-    }
-
-    /// Only the columns dated `from..=to`, like a download of a shorter period.
-    pub fn between(&self, from: NaiveDate, to: NaiveDate) -> Self {
-        // Dates are sorted, so the period is one contiguous range of columns.
-        let columns =
-            self.dates.partition_point(|d| *d < from)..self.dates.partition_point(|d| *d <= to);
+impl RawRegion {
+    pub fn province(name: &str, prices: Vec<(NaiveDate, Option<f64>)>) -> Self {
         Self {
-            province: self.province,
-            dates: self.dates[columns.clone()].to_vec(),
-            rows: self
-                .rows
-                .iter()
-                .map(|row| RawRow {
-                    cells: row.cells[columns.clone()].to_vec(),
-                    ..row.clone()
-                })
-                .collect(),
+            name: name.to_owned(),
+            level: PROVINCE_LEVEL,
+            prices,
         }
+    }
+
+    fn to_json(&self, number: usize) -> Value {
+        let mut row = Map::new();
+        row.insert("no".to_owned(), roman_numeral(number).into());
+        row.insert("name".to_owned(), self.name.clone().into());
+        row.insert("level".to_owned(), self.level.into());
+        for (date, price) in &self.prices {
+            let text = price.map_or_else(|| NO_REPORT.to_owned(), format_idr);
+            row.insert(date.format("%d/%m/%Y").to_string(), text.into());
+        }
+        row.into()
     }
 }
 
-/// Lays out one province's series. A group's price is the mean of its items.
-pub fn render_region(
-    series: &[DailySeries],
-    province: ProvinceId,
-    dates: &[NaiveDate],
-) -> Result<RawRegionTable, CoreError> {
-    let mut rows = Vec::new();
-    for group in CommodityId::all().filter(|c| c.info().level == Level::Group) {
-        let items = CommodityId::all()
-            .filter(|c| c.info().level == Level::Item && c.info().group_id == group.as_str())
-            .filter_map(|commodity| {
-                let key = SeriesKey {
-                    commodity,
-                    province,
-                };
-                series.iter().find(|s| s.key == key)
-            })
-            .map(|s| Ok((s.key.commodity, prices_on(s, dates)?)))
-            .collect::<Result<Vec<_>, CoreError>>()?;
-        if items.is_empty() {
-            continue;
-        }
-
-        let group_prices: Vec<f64> = (0..dates.len())
-            .map(|day| {
-                let total: f64 = items.iter().map(|(_, prices)| prices[day]).sum();
-                round_to_price_step(total / items.len() as f64)
-            })
-            .collect();
-        rows.push(price_row(group, &group_prices));
-        rows.extend(items.iter().map(|(item, prices)| price_row(*item, prices)));
+impl RawMonth {
+    pub fn to_json(&self) -> Value {
+        let first_day = ymd(self.year, self.month, 1);
+        let last_day = ymd(self.year, self.month, first_day.num_days_in_month().into());
+        let rows = self.regions.iter().zip(1..);
+        json!({
+            "meta": {
+                "price_type_id": TRADITIONAL_MARKET,
+                "commodity_id": self.commodity.pihps_code(),
+                "start_date": first_day,
+                "end_date": last_day,
+            },
+            "data": rows.map(|(region, number)| region.to_json(number)).collect::<Vec<_>>(),
+        })
     }
 
-    if rows.is_empty() {
-        return Err(CoreError::Synthetic(format!("no series for {province}")));
+    /// Writes `<raw_dir>/<item code>/<YYYY-MM>.json.gz` and returns its path.
+    pub fn write(&self, raw_dir: &Path) -> Result<PathBuf, CoreError> {
+        let code = self.commodity.pihps_code().ok_or_else(|| {
+            CoreError::Synthetic(format!("{} is a group and has no file", self.commodity))
+        })?;
+        let folder = raw_dir.join(code);
+        fs::create_dir_all(&folder)?;
+        let path = folder.join(format!("{}-{:02}.json.gz", self.year, self.month));
+
+        // The encoder leaves the timestamp at zero, so the same content gives the same bytes.
+        let mut encoder = GzEncoder::new(File::create(&path)?, Compression::best());
+        serde_json::to_writer(&mut encoder, &self.to_json())?;
+        encoder.finish()?;
+        Ok(path)
     }
-    Ok(RawRegionTable {
-        province,
-        dates: dates.to_vec(),
-        rows,
-    })
 }
 
-fn prices_on(series: &DailySeries, dates: &[NaiveDate]) -> Result<Vec<f64>, CoreError> {
+/// Splits a table into raw files: one per item and month, items in PIHPS order.
+pub fn render_months(table: &ReportTable) -> Vec<RawMonth> {
+    let months = month_columns(&table.dates);
+    let mut files = Vec::new();
+    for item in CommodityId::items() {
+        let rows = table.rows.iter().filter(|row| row.key.commodity == item);
+        let rows: Vec<_> = rows.collect();
+        if !rows.is_empty() {
+            let columns = months.iter().cloned();
+            files.extend(columns.map(|c| render_month(item, &table.dates, &rows, c)));
+        }
+    }
+    files
+}
+
+/// The range of columns each month covers.
+fn month_columns(dates: &[NaiveDate]) -> Vec<Range<usize>> {
+    let mut start = 0;
     dates
-        .iter()
-        .map(|&date| {
-            series.price_on(date).ok_or_else(|| {
-                CoreError::Synthetic(format!("no {} price on {date}", series.key.commodity))
-            })
+        .chunk_by(|a, b| (a.year(), a.month()) == (b.year(), b.month()))
+        .map(|month| {
+            let columns = start..start + month.len();
+            start = columns.end;
+            columns
         })
         .collect()
 }
 
-fn price_row(commodity: CommodityId, prices: &[f64]) -> RawRow {
-    RawRow {
-        number: commodity.info().number.to_owned(),
-        name: printed_name(commodity),
-        cells: prices.iter().copied().map(format_idr).collect(),
+/// `rows` are the provinces reporting `item`; `columns` is never empty.
+fn render_month(
+    item: CommodityId,
+    dates: &[NaiveDate],
+    rows: &[&ReportRow],
+    columns: Range<usize>,
+) -> RawMonth {
+    let first_day = dates[columns.start];
+    let national = RawRegion {
+        name: NATIONAL_AVERAGE.to_owned(),
+        level: NATIONAL_LEVEL,
+        prices: columns
+            .clone()
+            .map(|column| (dates[column], average(rows, column)))
+            .collect(),
+    };
+    let provinces = rows.iter().map(|row| {
+        let prices = columns.clone().map(|c| (dates[c], row.prices[c]));
+        RawRegion::province(row.key.province.name(), prices.collect())
+    });
+    RawMonth {
+        commodity: item,
+        year: first_day.year(),
+        month: first_day.month(),
+        regions: std::iter::once(national).chain(provinces).collect(),
     }
 }
 
-/// PIHPS prints this one name with a trailing space; ingest has to cope with it.
-fn printed_name(commodity: CommodityId) -> String {
-    let name = commodity.info().pihps_name;
-    match commodity.as_str() {
-        "cabai_merah_keriting" => format!("{name} "),
-        _ => name.to_owned(),
-    }
-}
-
-/// Weekdays off around Idul Fitri in the fixture years: the holiday itself plus *cuti
-/// bersama*, per the final SKB 3 Menteri of each year.
-const LEBARAN_CLOSURES: [(NaiveDate, NaiveDate); 3] = [
-    (ymd(2021, 5, 12), ymd(2021, 5, 14)),
-    (ymd(2022, 4, 29), ymd(2022, 5, 6)),
-    (ymd(2023, 4, 19), ymd(2023, 4, 25)),
-];
-
-/// The days PIHPS publishes prices, for dates in 2021 to 2023.
-///
-/// Real downloads skip more single holidays; the Lebaran closure is the one that matters,
-/// because it is the longest gap that has to be bridged.
-pub fn reporting_days(start: NaiveDate, end: NaiveDate) -> Vec<NaiveDate> {
-    days(start, end)
-        .filter(|&d| !is_weekend(d) && !is_fixed_holiday(d) && !is_lebaran_closure(d))
-        .collect()
-}
-
-fn is_weekend(date: NaiveDate) -> bool {
-    matches!(date.weekday(), Weekday::Sat | Weekday::Sun)
-}
-
-/// New Year, Independence Day and Christmas.
-fn is_fixed_holiday(date: NaiveDate) -> bool {
-    matches!((date.month(), date.day()), (1, 1) | (8, 17) | (12, 25))
-}
-
-fn is_lebaran_closure(date: NaiveDate) -> bool {
-    LEBARAN_CLOSURES
-        .iter()
-        .any(|(first, last)| (*first..=*last).contains(&date))
+/// The mean of the provinces that reported, if any did.
+fn average(rows: &[&ReportRow], column: usize) -> Option<f64> {
+    let reported: Vec<f64> = rows.iter().filter_map(|row| row.prices[column]).collect();
+    let mean = reported.iter().sum::<f64>() / reported.len() as f64;
+    (!reported.is_empty()).then(|| round_to_price_step(mean))
 }
 
 /// `16550.0` → `16,550`
-pub fn format_idr(price: f64) -> String {
-    group_thousands(&format!("{price:.0}"))
-}
-
-pub(super) fn group_thousands(digits: &str) -> String {
-    let mut out = String::new();
+fn format_idr(price: f64) -> String {
+    let digits = format!("{price:.0}");
+    let mut text = String::new();
     for (i, digit) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push(',');
+            text.push(',');
         }
-        out.push(digit);
+        text.push(digit);
     }
-    out
+    text
 }
 
-/// `2026-12-03` → `03/ 12/ 2026`; the spaces are in the original.
-pub fn format_pihps_date(date: NaiveDate) -> String {
-    date.format("%d/ %m/ %Y").to_string()
+/// PIHPS numbers its rows in Roman numerals; there are never more than 39.
+fn roman_numeral(number: usize) -> String {
+    const ONES: [&str; 10] = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+    "X".repeat(number / 10) + ONES[number % 10]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::synthetic::fixtures::fixture_spec;
-    use crate::synthetic::prices::generate_daily;
+    use crate::SeriesKey;
 
     fn date(s: &str) -> NaiveDate {
         s.parse().unwrap()
     }
 
-    fn jawa_barat() -> (Vec<DailySeries>, RawRegionTable) {
-        let spec = fixture_spec().unwrap();
-        let series = generate_daily(&spec).unwrap();
-        let dates = reporting_days(spec.start, spec.end);
-        let table = render_region(&series, "jawa_barat".parse().unwrap(), &dates).unwrap();
-        (series, table)
+    /// Excerpt of a real response (curly chili, May 2022), without the two keys that record
+    /// when and from where it was downloaded.
+    const REAL_EXCERPT: &str = r#"{
+        "meta": {
+            "price_type_id": 1,
+            "commodity_id": "com_14",
+            "start_date": "2022-05-01",
+            "end_date": "2022-05-31"
+        },
+        "data": [
+            {
+                "no": "I", "name": "Semua Provinsi", "level": 0,
+                "06/05/2022": "83,150", "09/05/2022": "45,000"
+            },
+            {
+                "no": "II", "name": "Aceh", "level": 1,
+                "06/05/2022": "-", "09/05/2022": "35,150"
+            }
+        ]
+    }"#;
+
+    #[test]
+    fn json_matches_the_pihps_structure() {
+        let region = |name: &str, level, prices: [Option<f64>; 2]| RawRegion {
+            name: name.to_owned(),
+            level,
+            prices: [date("2022-05-06"), date("2022-05-09")]
+                .into_iter()
+                .zip(prices)
+                .collect(),
+        };
+        let month = RawMonth {
+            commodity: "cabai_merah_keriting".parse().unwrap(),
+            year: 2022,
+            month: 5,
+            regions: vec![
+                region("Semua Provinsi", 0, [Some(83_150.0), Some(45_000.0)]),
+                region("Aceh", 1, [None, Some(35_150.0)]),
+            ],
+        };
+        let excerpt: Value = serde_json::from_str(REAL_EXCERPT).unwrap();
+        // As text, so the order of the keys is compared too.
+        assert_eq!(month.to_json().to_string(), excerpt.to_string());
     }
 
     #[test]
-    fn idr_has_thousands_separators() {
+    fn prices_have_thousands_separators() {
         for (price, text) in [
             (950.0, "950"),
             (16_550.0, "16,550"),
@@ -219,78 +246,62 @@ mod tests {
     }
 
     #[test]
-    fn dates_match_the_pihps_header() {
-        assert_eq!(format_pihps_date(date("2026-12-03")), "03/ 12/ 2026");
-    }
-
-    #[test]
-    fn reporting_days_skip_weekends_and_holidays() {
-        let days = reporting_days(date("2022-01-01"), date("2022-12-31"));
-        for (absent, why) in [
-            ("2022-12-03", "Saturday"),
-            ("2022-12-04", "Sunday"),
-            ("2022-08-17", "Independence Day"),
-            ("2022-04-29", "first day of the Lebaran closure"),
-            ("2022-05-06", "last day of the Lebaran closure"),
-        ] {
-            assert!(!days.contains(&date(absent)), "{absent} is {why}");
+    fn row_numbers_are_roman() {
+        for (number, text) in [(1, "I"), (4, "IV"), (9, "IX"), (14, "XIV"), (36, "XXXVI")] {
+            assert_eq!(roman_numeral(number), text);
         }
-        assert!(days.contains(&date("2022-04-28")) && days.contains(&date("2022-05-09")));
     }
 
     #[test]
-    fn rows_follow_the_pihps_order_and_names() {
-        let (_, table) = jawa_barat();
-        let labels: Vec<_> = table
-            .rows
-            .iter()
-            .map(|r| (r.number.as_str(), r.name.as_str()))
-            .collect();
-        assert_eq!(labels.len(), 4 + 12, "groups + items");
-        assert_eq!(labels[0], ("I", "Beras"));
-        assert_eq!(labels[1], ("1", "Beras Kualitas Bawah I"));
-        assert!(
-            labels.contains(&("2", "Cabai Merah Keriting ")),
-            "trailing space"
-        );
-        assert!(
-            table
-                .rows
-                .iter()
-                .all(|r| r.cells.len() == table.dates.len())
-        );
-    }
-
-    #[test]
-    fn group_price_is_the_rounded_mean_of_its_items() {
-        let (series, table) = jawa_barat();
-        let price = |item: &str| {
-            series
-                .iter()
-                .find(|s| s.key.province == table.province && s.key.commodity.as_str() == item)
-                .and_then(|s| s.price_on(table.dates[0]))
-                .unwrap()
+    fn one_file_per_item_and_month_with_a_national_average() {
+        let key = |commodity: &str, province: &str| SeriesKey {
+            commodity: commodity.parse().unwrap(),
+            province: province.parse().unwrap(),
         };
-        let mean = (price("cabai_merah_besar") + price("cabai_merah_keriting")) / 2.0;
-        let group = table.rows.iter().find(|r| r.name == "Cabai Merah").unwrap();
-        assert_eq!(group.cells[0], format_idr((mean / 50.0).round() * 50.0));
-    }
+        let table = ReportTable {
+            dates: vec![date("2022-01-31"), date("2022-02-01"), date("2022-02-02")],
+            rows: vec![
+                ReportRow {
+                    key: key("cabai_merah_keriting", "aceh"),
+                    prices: vec![Some(100.0), Some(300.0), None],
+                },
+                ReportRow {
+                    key: key("beras_kualitas_medium_i", "aceh"),
+                    prices: vec![None, None, Some(50.0)],
+                },
+                ReportRow {
+                    key: key("cabai_merah_keriting", "bali"),
+                    prices: vec![Some(250.0), None, None],
+                },
+            ],
+        };
+        let months = render_months(&table);
+        let labels: Vec<_> = months
+            .iter()
+            .map(|m| (m.commodity.as_str(), m.year, m.month))
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                ("beras_kualitas_medium_i", 2022, 1),
+                ("beras_kualitas_medium_i", 2022, 2),
+                ("cabai_merah_keriting", 2022, 1),
+                ("cabai_merah_keriting", 2022, 2),
+            ]
+        );
 
-    #[test]
-    fn between_keeps_both_end_dates() {
-        let (_, table) = jawa_barat();
-        let (from, to) = (table.dates[3], table.dates[6]);
-        let part = table.between(from, to);
-        assert_eq!(part.dates, table.dates[3..=6]);
-        assert_eq!(part.rows[1].cells, table.rows[1].cells[3..=6]);
-        assert_eq!(part.rows[1].name, table.rows[1].name);
-    }
-
-    #[test]
-    fn missing_province_or_date_is_an_error() {
-        let (series, table) = jawa_barat();
-        let bali = "bali".parse().unwrap();
-        assert!(render_region(&series, bali, &table.dates).is_err());
-        assert!(render_region(&series, table.province, &[date("1999-01-01")]).is_err());
+        let january = &months[2].regions;
+        let names: Vec<_> = january.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(names, ["Semua Provinsi", "Aceh", "Bali"]);
+        // (100 + 250) / 2, rounded to the PIHPS step of 50.
+        assert_eq!(january[0].prices, [(date("2022-01-31"), Some(200.0))]);
+        let february = &months[3].regions;
+        assert_eq!(
+            february[0].prices,
+            [
+                (date("2022-02-01"), Some(300.0)),
+                (date("2022-02-02"), None)
+            ]
+        );
     }
 }

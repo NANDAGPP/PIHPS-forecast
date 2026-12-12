@@ -2,220 +2,1420 @@
   "seed": 20261211,
   "faults": [
     {
+      "province": "aceh",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2022-10-11",
+      "kind": "missing"
+    },
+    {
+      "province": "aceh",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "cabai_merah_keriting",
+      "date": "2022-11-21",
+      "kind": "missing"
+    },
+    {
+      "province": "aceh",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "aceh",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-02-06",
+      "kind": "missing"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-01-20",
+      "kind": "missing"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2022-12-07",
+      "kind": "missing"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "bengkulu",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
       "province": "dki_jakarta",
-      "commodity": "beras_kualitas_bawah_ii",
+      "commodity": "cabai_merah_keriting",
+      "date": "2022-12-30",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "jambi",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
       "date": "2022-07-05",
       "kind": "typo_times10"
     },
     {
-      "province": "dki_jakarta",
-      "commodity": "beras_kualitas_medium_ii",
-      "date": "2022-10-25",
-      "kind": "typo_times10"
-    },
-    {
-      "province": "dki_jakarta",
-      "commodity": "beras_kualitas_super_i",
-      "date": "2021-03-15",
-      "kind": "missing"
-    },
-    {
-      "province": "dki_jakarta",
-      "commodity": "cabai_merah_besar",
-      "date": "2022-06-01",
-      "kind": "missing"
-    },
-    {
-      "province": "dki_jakarta",
-      "commodity": "minyak_goreng",
-      "date": "2022-10-18",
-      "kind": "missing"
-    },
-    {
-      "province": "dki_jakarta",
-      "commodity": "minyak_goreng_curah",
-      "date": "2021-04-26",
-      "kind": "missing"
-    },
-    {
-      "province": "dki_jakarta",
-      "commodity": "minyak_goreng_curah",
-      "date": "2023-10-31",
-      "kind": "typo_times10"
-    },
-    {
-      "province": "dki_jakarta",
+      "province": "jambi",
       "commodity": "minyak_goreng_kemasan_bermerk_1",
-      "date": "2022-05-17",
-      "kind": "missing"
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "jambi",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
     },
     {
       "province": "jawa_barat",
-      "commodity": "beras",
-      "date": "2023-02-20",
-      "kind": "typo_times10"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "beras_kualitas_bawah_i",
-      "date": "2021-02-17",
-      "kind": "missing"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "beras_kualitas_bawah_ii",
-      "date": "2023-02-16",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2022-07-27",
       "kind": "missing"
     },
     {
       "province": "jawa_barat",
       "commodity": "beras_kualitas_medium_i",
-      "date": "2022-01-21",
+      "date": "2022-11-14",
       "kind": "missing"
     },
     {
       "province": "jawa_barat",
-      "commodity": "beras_kualitas_super_ii",
-      "date": "2022-02-22",
-      "kind": "typo_times10"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-01",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-02",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-03",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-06",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-07",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-08",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-09",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-10",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-13",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-14",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-15",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "cabai_merah",
-      "date": "2021-09-16",
-      "kind": "long_gap"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "minyak_goreng",
-      "date": "2021-04-20",
-      "kind": "missing"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "minyak_goreng",
-      "date": "2021-09-17",
-      "kind": "missing"
-    },
-    {
-      "province": "jawa_barat",
-      "commodity": "minyak_goreng_kemasan_bermerk_2",
-      "date": "2023-03-28",
-      "kind": "typo_times10"
-    },
-    {
-      "province": "papua",
-      "commodity": "bawang_merah",
-      "date": "2021-02-25",
-      "kind": "missing"
-    },
-    {
-      "province": "papua",
-      "commodity": "beras_kualitas_bawah_i",
-      "date": "2022-03-02",
-      "kind": "typo_times10"
-    },
-    {
-      "province": "papua",
-      "commodity": "beras_kualitas_bawah_ii",
-      "date": "2022-11-02",
-      "kind": "missing"
-    },
-    {
-      "province": "papua",
-      "commodity": "beras_kualitas_bawah_ii",
-      "date": "2023-03-14",
-      "kind": "missing"
-    },
-    {
-      "province": "papua",
       "commodity": "beras_kualitas_medium_i",
-      "date": "2022-11-02",
+      "date": "2023-02-17",
       "kind": "typo_times10"
     },
     {
-      "province": "papua",
-      "commodity": "minyak_goreng",
-      "date": "2022-10-12",
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2022-08-10",
       "kind": "missing"
     },
     {
-      "province": "papua",
-      "commodity": "minyak_goreng_curah",
-      "date": "2021-11-08",
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-12",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-13",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-16",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-17",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-18",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-19",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-20",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-23",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-24",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-25",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-26",
+      "kind": "long_gap"
+    },
+    {
+      "province": "jawa_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-27",
+      "kind": "long_gap"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2022-06-10",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2022-07-12",
       "kind": "missing"
     },
     {
-      "province": "papua",
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
       "commodity": "minyak_goreng_kemasan_bermerk_1",
-      "date": "2023-10-03",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_bangka_belitung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "kepulauan_riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2022-12-16",
+      "kind": "missing"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-01-16",
+      "kind": "missing"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2022-07-19",
+      "kind": "missing"
+    },
+    {
+      "province": "lampung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "lampung",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2022-08-17",
       "kind": "typo_times10"
+    },
+    {
+      "province": "riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "riau",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2022-12-06",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_barat",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2022-11-11",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-01-13",
+      "kind": "missing"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2022-12-15",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-01-02",
+      "kind": "missing"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_selatan",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "bawang_merah_ukuran_sedang",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2022-08-05",
+      "kind": "typo_times10"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2022-08-31",
+      "kind": "missing"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "beras_kualitas_medium_i",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "cabai_merah_keriting",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-19",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-20",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-21",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-24",
+      "kind": "carried_forward"
+    },
+    {
+      "province": "sumatera_utara",
+      "commodity": "minyak_goreng_kemasan_bermerk_1",
+      "date": "2023-04-25",
+      "kind": "carried_forward"
     }
   ]
 }

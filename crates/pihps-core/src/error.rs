@@ -53,9 +53,5 @@ pub enum CoreError {
 
     #[cfg(feature = "testutil")]
     #[error(transparent)]
-    Xlsx(#[from] rust_xlsxwriter::XlsxError),
-
-    #[cfg(feature = "testutil")]
-    #[error(transparent)]
     Json(#[from] serde_json::Error),
 }
