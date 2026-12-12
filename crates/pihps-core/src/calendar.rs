@@ -33,6 +33,12 @@ pub struct IslamicYear {
 const MAX_DAYS_BEFORE: i64 = 60;
 /// How long after an event the offset features keep counting.
 const MAX_DAYS_AFTER: i64 = 30;
+/// The offset of a date outside both ranges.
+const FAR: i32 = MAX_DAYS_BEFORE as i32;
+
+/// An event never recurs sooner: a lunar year is 354 or 355 days, and an official date can
+/// be set a day off.
+const MIN_DAYS_BETWEEN_EVENTS: i64 = 353;
 
 static TABLE: LazyLock<Vec<IslamicYear>> =
     LazyLock::new(|| parse_table(include_str!("../data/islamic_dates.csv")));
@@ -109,8 +115,11 @@ fn event_offset(date: NaiveDate, event: fn(&IslamicYear) -> NaiveDate) -> Result
     match (days_since_last, days_until_next) {
         (_, Some(until)) if until <= MAX_DAYS_BEFORE => Ok(until as i32),
         (Some(since), _) if since <= MAX_DAYS_AFTER => Ok(-(since as i32)),
-        (Some(_), Some(_)) => Ok(MAX_DAYS_BEFORE as i32),
-        // One neighbour is missing from the table, so "far from both" would be a guess.
+        (Some(_), Some(_)) => Ok(FAR),
+        // One neighbour is not in the table. It is certainly far away while the known one
+        // is recent enough; after that, "far" would be a guess.
+        (Some(since), None) if since + MAX_DAYS_BEFORE < MIN_DAYS_BETWEEN_EVENTS => Ok(FAR),
+        (None, Some(until)) if until + MAX_DAYS_AFTER < MIN_DAYS_BETWEEN_EVENTS => Ok(FAR),
         _ => Err(CoreError::OutsideCalendar(date)),
     }
 }
@@ -180,6 +189,37 @@ mod tests {
     fn idul_adha_offset_rules() {
         assert_eq!(idul_adha_offset(d("2026-05-20")).unwrap(), 7);
         assert_eq!(idul_adha_offset(d("2026-06-26")).unwrap(), -30);
+    }
+
+    #[test]
+    fn offset_is_far_while_the_next_event_cannot_be_close() {
+        // 2028 is not in the table, but Idul Fitri never recurs within 353 days.
+        for date in ["2027-04-10", "2027-12-27"] {
+            assert_eq!(idul_fitri_offset(d(date)).unwrap(), 60, "{date}");
+        }
+        assert!(idul_fitri_offset(d("2027-12-28")).is_err());
+        // The same holds before the first event in the table.
+        assert_eq!(idul_fitri_offset(d("2016-03-01")).unwrap(), 60);
+        assert!(idul_adha_offset(d("2016-01-01")).is_ok());
+    }
+
+    #[test]
+    fn table_dates_are_astronomically_plausible() {
+        let days = |from: NaiveDate, to: NaiveDate| (to - from).num_days();
+        for y in islamic_calendar() {
+            assert!(
+                (29..=30).contains(&days(y.ramadan_start, y.idul_fitri)),
+                "{y:?}"
+            );
+            assert!(
+                (67..=70).contains(&days(y.idul_fitri, y.idul_adha)),
+                "{y:?}"
+            );
+        }
+        for pair in islamic_calendar().windows(2) {
+            let year = days(pair[0].idul_fitri, pair[1].idul_fitri);
+            assert!((353..=356).contains(&year), "{:?}", pair[1]);
+        }
     }
 
     #[test]

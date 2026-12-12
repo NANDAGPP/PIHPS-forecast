@@ -1,5 +1,7 @@
 //! The error type shared by everything in `pihps-core`.
 
+use std::path::PathBuf;
+
 use chrono::NaiveDate;
 
 /// Errors from catalog lookups, calendar queries and configuration.
@@ -8,7 +10,9 @@ use chrono::NaiveDate;
 /// variant; binaries wrap them with context for the user.
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
-    #[error("unknown commodity {0:?}")]
+    #[error(
+        "unknown commodity {0:?}; use an id like \"cabai_merah\" or a name like \"Cabai Merah\""
+    )]
     UnknownCommodity(String),
 
     #[error(
@@ -27,15 +31,22 @@ pub enum CoreError {
     #[error("invalid config: {0}")]
     InvalidConfig(String),
 
-    #[error(transparent)]
-    Io(#[from] std::io::Error),
+    #[error("invalid config: {0}")]
+    ParseConfig(#[from] toml::de::Error),
 
-    #[error("config is not valid TOML: {0}")]
-    Toml(#[from] toml::de::Error),
+    #[error("cannot read config {}: {source}", path.display())]
+    ReadConfig {
+        path: PathBuf,
+        source: std::io::Error,
+    },
 
     #[cfg(feature = "testutil")]
     #[error("cannot build synthetic data: {0}")]
     Synthetic(String),
+
+    #[cfg(feature = "testutil")]
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
 
     #[cfg(feature = "testutil")]
     #[error(transparent)]

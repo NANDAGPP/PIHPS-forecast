@@ -14,6 +14,7 @@ use super::faults::{FaultPlan, InjectedFault, inject_faults};
 use super::layout::{RawRegionTable, render_region, reporting_days};
 use super::prices::{SyntheticSpec, generate_daily, supported_items};
 use super::xlsx::write_region_xlsx;
+use super::ymd;
 use crate::{CoreError, ProvinceId};
 
 const SEED: u64 = 20_261_211;
@@ -24,11 +25,6 @@ const END: NaiveDate = ymd(2023, 12, 31);
 /// The date range of each province's files.
 const FILE_PERIODS: [(NaiveDate, NaiveDate); 2] =
     [(START, ymd(2022, 12, 31)), (ymd(2022, 12, 1), END)];
-
-/// Evaluated at compile time, so an invalid date does not build.
-const fn ymd(year: i32, month: u32, day: u32) -> NaiveDate {
-    NaiveDate::from_ymd_opt(year, month, day).expect("valid date")
-}
 
 #[derive(Serialize, Deserialize)]
 struct Manifest {
@@ -51,11 +47,11 @@ pub fn fixture_spec() -> Result<SyntheticSpec, CoreError> {
     })
 }
 
-/// Every province gets a few missing prices and typos; Jawa Barat also loses one item for
-/// longer than ingest may fill.
+/// Every province gets a few missing prices and typos; Jawa Barat also loses one
+/// commodity for longer than ingest may fill.
 fn fault_plan(province: ProvinceId) -> Result<FaultPlan, CoreError> {
     let long_gap = match province.as_str() {
-        "jawa_barat" => Some(("cabai_merah_keriting".parse()?, 12)),
+        "jawa_barat" => Some(("cabai_merah".parse()?, 12)),
         _ => None,
     };
     Ok(FaultPlan {
@@ -111,7 +107,9 @@ pub fn read_fixture_manifest(dir: &Path) -> Result<Vec<InjectedFault>, CoreError
 #[cfg(test)]
 mod tests {
     use super::*;
-    use calamine::{Reader, open_workbook_auto};
+    use crate::synthetic::faults::FaultKind;
+    use crate::{Config, Level};
+    use calamine::{Data, Reader, open_workbook_auto};
 
     /// Reads with a different library than the one that wrote, so a writer bug shows.
     fn read_grid(path: &Path) -> Vec<Vec<String>> {
@@ -120,15 +118,37 @@ mod tests {
         let sheet = workbook.worksheet_range("Sheet").unwrap();
         sheet
             .rows()
-            .map(|row| row.iter().map(ToString::to_string).collect())
+            .map(|row| row.iter().map(text).collect())
             .collect()
+    }
+
+    /// PIHPS stores prices as text, so a numeric cell is a writer bug.
+    fn text(cell: &Data) -> String {
+        match cell {
+            Data::String(text) => text.clone(),
+            other => panic!("expected a text cell, got {other:?}"),
+        }
     }
 
     const REGENERATE: &str = "if the generator changed, run \
         `cargo run -p pihps-core --example gen_fixtures --features testutil`";
 
+    /// Counts recursively, so a fixture left over from an old layout is noticed.
+    fn file_count(dir: &Path) -> usize {
+        let entries = fs::read_dir(dir)
+            .unwrap_or_else(|e| panic!("cannot list {}: {e}; {REGENERATE}", dir.display()));
+        entries
+            .map(|entry| entry.unwrap().path())
+            .map(|path| if path.is_dir() { file_count(&path) } else { 1 })
+            .sum()
+    }
+
     fn assert_matches_generator(dir: &Path) {
         let (tables, faults) = fixture_tables().unwrap();
+        assert_eq!(
+            file_count(&dir.join("raw")),
+            tables.len() * FILE_PERIODS.len()
+        );
         for table in tables {
             for (from, to) in FILE_PERIODS {
                 let path = dir.join(format!("raw/{}/{from}_{to}.xlsx", table.province));
@@ -136,7 +156,9 @@ mod tests {
                 assert!(same, "{} is stale; {REGENERATE}", path.display());
             }
         }
-        let same = read_fixture_manifest(dir).unwrap() == faults;
+        let manifest = read_fixture_manifest(dir)
+            .unwrap_or_else(|e| panic!("cannot read {MANIFEST_FILE}: {e}; {REGENERATE}"));
+        let same = manifest == faults;
         assert!(same, "{MANIFEST_FILE} is stale; {REGENERATE}");
     }
 
@@ -152,6 +174,42 @@ mod tests {
     fn committed_fixtures_match_generator() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
         assert_matches_generator(&root);
+    }
+
+    #[test]
+    fn default_fill_limit_bridges_lebaran_but_not_the_long_gap() {
+        let config = include_str!("../../../../configs/default.toml");
+        let limit = i64::from(Config::from_toml_str(config).unwrap().data.max_ffill_days);
+        let longest_run = |dates: &[NaiveDate]| {
+            let missing = dates.windows(2).map(|w| (w[1] - w[0]).num_days() - 1);
+            missing.max().unwrap()
+        };
+
+        let (tables, faults) = fixture_tables().unwrap();
+        assert_eq!(longest_run(&tables[0].dates), 10, "Lebaran 2022");
+        assert!(longest_run(&tables[0].dates) <= limit);
+
+        let gap: Vec<_> = faults
+            .iter()
+            .filter(|f| f.kind == FaultKind::LongGap)
+            .collect();
+        let gap_days = (gap[gap.len() - 1].date - gap[0].date).num_days() + 1;
+        assert!(gap_days > limit, "{gap_days} days");
+    }
+
+    #[test]
+    fn every_fault_kind_hits_the_default_model_level() {
+        let (_, faults) = fixture_tables().unwrap();
+        for kind in [
+            FaultKind::Missing,
+            FaultKind::TypoTimes10,
+            FaultKind::LongGap,
+        ] {
+            let hit = faults
+                .iter()
+                .any(|f| f.kind == kind && f.commodity.info().level == Level::Group);
+            assert!(hit, "no {kind:?} fault on a group row");
+        }
     }
 
     #[test]

@@ -90,7 +90,7 @@ impl FromStr for ProvinceId {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let wanted = normalise(s);
         Self::all()
-            .find(|p| normalise(p.as_str()) == wanted || normalise(p.name()) == wanted)
+            .find(|p| normalise(p.as_str()) == wanted)
             .ok_or_else(|| CoreError::UnknownProvince {
                 input: s.to_owned(),
             })
@@ -138,6 +138,14 @@ mod tests {
             (diy.as_str(), diy.name()),
             ("di_yogyakarta", "DI Yogyakarta")
         );
+    }
+
+    #[test]
+    fn id_and_name_are_interchangeable() {
+        for id in ProvinceId::all() {
+            assert_eq!(id.as_str().parse::<ProvinceId>().unwrap(), id);
+            assert_eq!(id.name().parse::<ProvinceId>().unwrap(), id);
+        }
     }
 
     #[test]

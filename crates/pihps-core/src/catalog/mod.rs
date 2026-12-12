@@ -19,7 +19,8 @@ pub struct SeriesKey {
     pub province: ProvinceId,
 }
 
-/// Lowercase, treat `_` as a space, collapse whitespace runs, trim.
+/// Lowercase, treat `_` as a space, collapse whitespace runs, trim. An id and its display
+/// name normalise to the same text, so either can be looked up.
 fn normalise(s: &str) -> String {
     s.to_lowercase()
         .replace('_', " ")

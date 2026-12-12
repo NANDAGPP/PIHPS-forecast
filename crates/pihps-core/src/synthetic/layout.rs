@@ -7,7 +7,7 @@
 use chrono::{Datelike, NaiveDate, Weekday};
 
 use super::prices::{DailySeries, days, round_to_price_step};
-use crate::calendar::islamic_calendar;
+use super::ymd;
 use crate::{CommodityId, CoreError, Level, ProvinceId, SeriesKey};
 
 const HEADER: [&str; 2] = ["No", "Komoditas (Rp)"];
@@ -134,12 +134,21 @@ fn printed_name(commodity: CommodityId) -> String {
     }
 }
 
-/// The days PIHPS publishes prices: weekdays, except a few holidays.
+/// Weekdays off around Idul Fitri in the fixture years: the holiday itself plus *cuti
+/// bersama*, per the final SKB 3 Menteri of each year.
+const LEBARAN_CLOSURES: [(NaiveDate, NaiveDate); 3] = [
+    (ymd(2021, 5, 12), ymd(2021, 5, 14)),
+    (ymd(2022, 4, 29), ymd(2022, 5, 6)),
+    (ymd(2023, 4, 19), ymd(2023, 4, 25)),
+];
+
+/// The days PIHPS publishes prices, for dates in 2021 to 2023.
 ///
-/// Real downloads skip more holidays; these are enough to exercise gap handling.
+/// Real downloads skip more single holidays; the Lebaran closure is the one that matters,
+/// because it is the longest gap that has to be bridged.
 pub fn reporting_days(start: NaiveDate, end: NaiveDate) -> Vec<NaiveDate> {
     days(start, end)
-        .filter(|&d| !is_weekend(d) && !is_fixed_holiday(d) && !is_lebaran_break(d))
+        .filter(|&d| !is_weekend(d) && !is_fixed_holiday(d) && !is_lebaran_closure(d))
         .collect()
 }
 
@@ -152,11 +161,10 @@ fn is_fixed_holiday(date: NaiveDate) -> bool {
     matches!((date.month(), date.day()), (1, 1) | (8, 17) | (12, 25))
 }
 
-/// The day before Idul Fitri to two days after it.
-fn is_lebaran_break(date: NaiveDate) -> bool {
-    islamic_calendar()
+fn is_lebaran_closure(date: NaiveDate) -> bool {
+    LEBARAN_CLOSURES
         .iter()
-        .any(|y| (-1..=2).contains(&(date - y.idul_fitri).num_days()))
+        .any(|(first, last)| (*first..=*last).contains(&date))
 }
 
 /// `16550.0` → `16,550`
@@ -217,18 +225,17 @@ mod tests {
 
     #[test]
     fn reporting_days_skip_weekends_and_holidays() {
-        let days = reporting_days(date("2026-03-01"), date("2026-12-31"));
+        let days = reporting_days(date("2022-01-01"), date("2022-12-31"));
         for (absent, why) in [
-            ("2026-12-05", "Saturday"),
-            ("2026-12-06", "Sunday"),
-            ("2026-08-17", "Independence Day"),
-            ("2026-12-25", "Christmas"),
-            ("2026-03-20", "day before Idul Fitri"),
-            ("2026-03-23", "two days after Idul Fitri"),
+            ("2022-12-03", "Saturday"),
+            ("2022-12-04", "Sunday"),
+            ("2022-08-17", "Independence Day"),
+            ("2022-04-29", "first day of the Lebaran closure"),
+            ("2022-05-06", "last day of the Lebaran closure"),
         ] {
             assert!(!days.contains(&date(absent)), "{absent} is {why}");
         }
-        assert!(days.contains(&date("2026-03-19")) && days.contains(&date("2026-03-24")));
+        assert!(days.contains(&date("2022-04-28")) && days.contains(&date("2022-05-09")));
     }
 
     #[test]

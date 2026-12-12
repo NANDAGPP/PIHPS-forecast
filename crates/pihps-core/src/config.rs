@@ -4,6 +4,7 @@
 //! fails at load time instead of silently falling back to a default.
 
 use std::collections::HashSet;
+use std::hash::Hash;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
@@ -50,136 +51,129 @@ impl Config {
     }
 
     pub fn load(path: &Path) -> Result<Self, CoreError> {
-        Self::from_toml_str(&std::fs::read_to_string(path)?)
+        let text = std::fs::read_to_string(path).map_err(|source| CoreError::ReadConfig {
+            path: path.to_owned(),
+            source,
+        })?;
+        Self::from_toml_str(&text)
     }
 
     /// Checks the rules serde cannot express. Messages name the offending field.
     fn validate(&self) -> Result<(), CoreError> {
-        let invalid = |msg: String| Err(CoreError::InvalidConfig(msg));
+        let Config {
+            horizons,
+            data,
+            outlier,
+        } = self;
 
-        if self.horizons.is_empty() {
-            return invalid("horizons must not be empty".into());
+        require(is_non_empty_set(horizons), || {
+            "horizons must be non-empty and unique".to_owned()
+        })?;
+        require(data.max_ffill_days > 0, || {
+            "data.max_ffill_days must be at least 1".to_owned()
+        })?;
+        require(is_non_empty_set(&data.commodities), || {
+            "data.commodities must be non-empty and unique".to_owned()
+        })?;
+        for commodity in &data.commodities {
+            require(commodity.info().level == data.model_level, || {
+                format!(
+                    "data.commodities contains {commodity}, which is not at model_level {:?}",
+                    data.model_level
+                )
+            })?;
         }
-        let unique: HashSet<_> = self.horizons.iter().collect();
-        if unique.len() != self.horizons.len() {
-            return invalid("horizons must not contain duplicates".into());
-        }
-        if self.data.max_ffill_days == 0 {
-            return invalid("data.max_ffill_days must be at least 1".into());
-        }
-        if self.outlier.window < 3 || self.outlier.window.is_multiple_of(2) {
-            return invalid(format!(
+        require(outlier.window >= 3 && outlier.window % 2 == 1, || {
+            format!(
                 "outlier.window must be odd and at least 3, got {}",
-                self.outlier.window
-            ));
-        }
-        if self.outlier.k.is_nan() || self.outlier.k <= 0.0 {
-            return invalid(format!(
-                "outlier.k must be positive, got {}",
-                self.outlier.k
-            ));
-        }
-        if self.data.commodities.is_empty() {
-            return invalid("data.commodities must not be empty".into());
-        }
-        for c in &self.data.commodities {
-            if c.info().level != self.data.model_level {
-                return invalid(format!(
-                    "data.commodities contains {c}, which is not at model_level {:?}",
-                    self.data.model_level
-                ));
-            }
-        }
-        Ok(())
+                outlier.window
+            )
+        })?;
+        require(outlier.k.is_finite() && outlier.k > 0.0, || {
+            format!("outlier.k must be positive and finite, got {}", outlier.k)
+        })
     }
+}
+
+fn require(condition: bool, message: impl FnOnce() -> String) -> Result<(), CoreError> {
+    if condition {
+        Ok(())
+    } else {
+        Err(CoreError::InvalidConfig(message()))
+    }
+}
+
+fn is_non_empty_set<T: Eq + Hash>(values: &[T]) -> bool {
+    let unique: HashSet<_> = values.iter().collect();
+    !values.is_empty() && unique.len() == values.len()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{CoreError, Horizon, Level};
-    use std::path::Path;
 
-    fn default_text() -> String {
-        std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../configs/default.toml"),
-        )
-        .unwrap()
-    }
+    const DEFAULT: &str = include_str!("../../../configs/default.toml");
 
-    #[test]
-    fn default_toml_parses() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../configs/default.toml");
-        let c = Config::load(&path).unwrap();
-        assert_eq!(c.horizons, Horizon::all());
-        assert_eq!(
-            (c.data.max_ffill_days, c.outlier.window, c.outlier.k),
-            (7, 15, 5.0)
-        );
-        assert_eq!(c.data.min_history_days, 365);
-        assert_eq!(c.data.model_level, Level::Group);
+    fn error_after_replacing(from: &str, to: &str) -> String {
         assert!(
-            c.data
-                .commodities
-                .iter()
-                .any(|c| c.as_str() == "cabai_merah")
+            DEFAULT.contains(from),
+            "default.toml no longer contains {from:?}"
         );
+        Config::from_toml_str(&DEFAULT.replace(from, to))
+            .unwrap_err()
+            .to_string()
     }
 
     #[test]
-    fn unknown_key_is_rejected() {
-        let bad = default_text().replace("max_ffill_days", "max_fill_days");
-        let msg = Config::from_toml_str(&bad).unwrap_err().to_string();
-        assert!(msg.contains("max_fill_days"), "{msg}");
+    fn default_config_is_valid() {
+        let config = Config::from_toml_str(DEFAULT).unwrap();
+        assert_eq!(config.horizons, Horizon::all());
+        assert_eq!(config.data.max_ffill_days, 14);
+        assert_eq!(config.data.min_history_days, 365);
+        assert_eq!(config.data.model_level, Level::Group);
+        assert_eq!(config.data.commodities.len(), 4);
+        assert_eq!((config.outlier.window, config.outlier.k), (15, 5.0));
     }
 
     #[test]
-    fn unsupported_horizon_rejected() {
-        let bad = default_text().replace("horizons = [1, 7, 14, 28]", "horizons = [30]");
-        let msg = Config::from_toml_str(&bad).unwrap_err().to_string();
-        assert!(msg.contains("30"), "{msg}");
+    fn invalid_values_are_rejected_by_name() {
+        let horizons = "horizons = [1, 7, 14, 28]";
+        let commodities = r#"["beras", "cabai_merah", "bawang_merah", "minyak_goreng"]"#;
+        for (from, to, named) in [
+            ("max_ffill_days", "max_fill_days", "max_fill_days"),
+            (
+                "max_ffill_days = 14",
+                "max_ffill_days = 0",
+                "max_ffill_days",
+            ),
+            (horizons, "horizons = []", "horizons"),
+            (horizons, "horizons = [7, 7]", "horizons"),
+            (horizons, "horizons = [30]", "30"),
+            ("window = 15", "window = 14", "window"),
+            ("window = 15", "window = 1", "window"),
+            ("k = 5.0", "k = 0.0", "outlier.k"),
+            ("k = 5.0", "k = inf", "outlier.k"),
+            ("k = 5.0", "k = nan", "outlier.k"),
+            (commodities, "[]", "commodities"),
+            (commodities, r#"["beras", "beras"]"#, "commodities"),
+            (
+                commodities,
+                r#"["cabai_merah_keriting"]"#,
+                "cabai_merah_keriting",
+            ),
+            (commodities, r#"["kopi"]"#, "kopi"),
+        ] {
+            let message = error_after_replacing(from, to);
+            assert!(message.contains(named), "{to}: {message}");
+            assert!(message.starts_with("invalid config"), "{to}: {message}");
+        }
     }
 
     #[test]
-    fn even_outlier_window_rejected() {
-        let bad = default_text().replace("window = 15", "window = 14");
-        assert!(matches!(
-            Config::from_toml_str(&bad),
-            Err(CoreError::InvalidConfig(m)) if m.contains("window")
-        ));
-    }
-
-    #[test]
-    fn commodity_level_mismatch_rejected() {
-        let bad = default_text().replace(
-            r#"commodities = ["beras", "cabai_merah", "bawang_merah", "minyak_goreng"]"#,
-            r#"commodities = ["cabai_merah_keriting"]"#,
-        );
-        assert!(matches!(
-            Config::from_toml_str(&bad),
-            Err(CoreError::InvalidConfig(m)) if m.contains("cabai_merah_keriting")
-        ));
-    }
-
-    #[test]
-    fn zero_ffill_and_duplicate_horizons_rejected() {
-        let zero = default_text().replace("max_ffill_days = 7", "max_ffill_days = 0");
-        assert!(matches!(
-            Config::from_toml_str(&zero),
-            Err(CoreError::InvalidConfig(_))
-        ));
-        let dup = default_text().replace("horizons = [1, 7, 14, 28]", "horizons = [7, 7]");
-        assert!(matches!(
-            Config::from_toml_str(&dup),
-            Err(CoreError::InvalidConfig(_))
-        ));
-    }
-
-    #[test]
-    fn missing_file_is_io_error() {
-        assert!(matches!(
-            Config::load(Path::new("/nonexistent/pihps.toml")),
-            Err(CoreError::Io(_))
-        ));
+    fn unreadable_file_is_named() {
+        let message = Config::load(Path::new("no/such.toml"))
+            .unwrap_err()
+            .to_string();
+        assert!(message.contains("no/such.toml"), "{message}");
     }
 }

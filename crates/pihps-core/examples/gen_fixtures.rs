@@ -1,15 +1,15 @@
-//! Regenerates the committed synthetic fixtures.
+//! Regenerates the synthetic fixtures committed under `tests/fixtures/`:
 //!
-//! Run from the workspace root:
-//! `cargo run -p pihps-core --example gen_fixtures --features testutil [-- <dir>]`
+//! `cargo run -p pihps-core --example gen_fixtures --features testutil`
 
 use std::path::Path;
 
+use pihps_core::synthetic::fixtures::write_fixtures;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let dir = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| "tests/fixtures".to_owned());
-    let faults = pihps_core::synthetic::fixtures::write_fixtures(Path::new(&dir))?;
-    println!("wrote fixtures to {dir} ({} injected faults)", faults.len());
+    // Relative to this crate, so it works from any directory.
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
+    let faults = write_fixtures(&dir)?;
+    println!("wrote {} with {} faults", dir.display(), faults.len());
     Ok(())
 }

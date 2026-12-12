@@ -15,3 +15,9 @@ pub mod fixtures;
 pub mod layout;
 pub mod prices;
 pub mod xlsx;
+
+/// A date literal. In a `const` it is checked at compile time, so an invalid date does not
+/// build.
+const fn ymd(year: i32, month: u32, day: u32) -> chrono::NaiveDate {
+    chrono::NaiveDate::from_ymd_opt(year, month, day).expect("valid date")
+}

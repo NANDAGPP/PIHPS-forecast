@@ -9,7 +9,7 @@ use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
 use super::layout::{RawRegionTable, group_thousands};
-use crate::{CommodityId, CoreError, Level, ProvinceId};
+use crate::{CommodityId, CoreError, ProvinceId};
 
 const MISSING_CELL: &str = "-";
 /// Columns left clean at each end, so a rolling window around any fault is full.
@@ -42,12 +42,12 @@ pub struct InjectedFault {
 pub struct FaultPlan {
     pub missing_cells: usize,
     pub typos: usize,
-    /// An item, and for how many consecutive reporting days it goes missing.
+    /// A commodity, and for how many consecutive reporting days it goes missing.
     pub long_gap: Option<(CommodityId, usize)>,
 }
 
-/// Corrupts item cells of `table` as planned and returns the faults, sorted. Group rows
-/// are never touched, and separate faults of one item are never on adjacent days.
+/// Corrupts cells of `table` as planned and returns the faults, sorted. Separate faults of
+/// one commodity are never on adjacent days.
 pub fn inject_faults(
     table: &mut RawRegionTable,
     plan: &FaultPlan,
@@ -65,17 +65,16 @@ pub fn inject_faults(
     Ok(faults)
 }
 
-/// An item cell: which item, and which date column.
 #[derive(Clone, Copy)]
 struct Cell {
-    item: usize,
+    row: usize,
     column: usize,
 }
 
 struct Injector<'a> {
     table: &'a mut RawRegionTable,
-    /// Table row and commodity of each item.
-    items: Vec<(usize, CommodityId)>,
+    /// The commodity of each table row.
+    commodities: Vec<CommodityId>,
     /// Columns that may receive a fault.
     columns: Range<usize>,
     rng: ChaCha8Rng,
@@ -86,16 +85,20 @@ struct Injector<'a> {
 impl<'a> Injector<'a> {
     fn new(table: &'a mut RawRegionTable, seed: u64) -> Result<Self, CoreError> {
         let columns = CLEAN_MARGIN..table.dates.len().saturating_sub(CLEAN_MARGIN);
-        let items = item_rows(table)?;
-        if columns.is_empty() || items.is_empty() {
+        if columns.is_empty() {
             return Err(CoreError::Synthetic(format!(
-                "faults need item rows and more than {} reporting days",
+                "faults need more than {} reporting days",
                 2 * CLEAN_MARGIN
             )));
         }
+        let commodities = table
+            .rows
+            .iter()
+            .map(|row| row.name.parse())
+            .collect::<Result<_, _>>()?;
         Ok(Self {
             table,
-            items,
+            commodities,
             columns,
             rng: ChaCha8Rng::seed_from_u64(seed),
             occupied: Vec::new(),
@@ -104,10 +107,10 @@ impl<'a> Injector<'a> {
     }
 
     fn add_long_gap(&mut self, commodity: CommodityId, days: usize) -> Result<(), CoreError> {
-        let item = self
-            .items
+        let row = self
+            .commodities
             .iter()
-            .position(|(_, c)| *c == commodity)
+            .position(|c| *c == commodity)
             .ok_or_else(|| CoreError::Synthetic(format!("{commodity} is not in the table")))?;
         if days > self.columns.len() {
             return Err(CoreError::Synthetic(format!(
@@ -119,7 +122,7 @@ impl<'a> Injector<'a> {
             .rng
             .random_range(self.columns.start..=self.columns.end - days);
         for column in first..first + days {
-            self.corrupt(Cell { item, column }, FaultKind::LongGap);
+            self.corrupt(Cell { row, column }, FaultKind::LongGap);
         }
         Ok(())
     }
@@ -132,17 +135,17 @@ impl<'a> Injector<'a> {
         Ok(())
     }
 
-    /// A random cell with no fault on the same or an adjacent day of its item.
+    /// A random cell with no fault on the same or an adjacent day of its row.
     fn pick_isolated_cell(&mut self) -> Result<Cell, CoreError> {
         for _ in 0..MAX_PLACEMENT_ATTEMPTS {
             let cell = Cell {
-                item: self.rng.random_range(0..self.items.len()),
+                row: self.rng.random_range(0..self.commodities.len()),
                 column: self.rng.random_range(self.columns.clone()),
             };
             let isolated = self
                 .occupied
                 .iter()
-                .all(|other| other.item != cell.item || other.column.abs_diff(cell.column) > 1);
+                .all(|other| other.row != cell.row || other.column.abs_diff(cell.column) > 1);
             if isolated {
                 return Ok(cell);
             }
@@ -153,8 +156,7 @@ impl<'a> Injector<'a> {
     }
 
     fn corrupt(&mut self, cell: Cell, kind: FaultKind) {
-        let (row, commodity) = self.items[cell.item];
-        let text = &mut self.table.rows[row].cells[cell.column];
+        let text = &mut self.table.rows[cell.row].cells[cell.column];
         *text = match kind {
             FaultKind::Missing | FaultKind::LongGap => MISSING_CELL.to_owned(),
             FaultKind::TypoTimes10 => with_extra_zero(text),
@@ -162,22 +164,11 @@ impl<'a> Injector<'a> {
         self.occupied.push(cell);
         self.faults.push(InjectedFault {
             province: self.table.province,
-            commodity,
+            commodity: self.commodities[cell.row],
             date: self.table.dates[cell.column],
             kind,
         });
     }
-}
-
-fn item_rows(table: &RawRegionTable) -> Result<Vec<(usize, CommodityId)>, CoreError> {
-    let mut items = Vec::new();
-    for (row, raw) in table.rows.iter().enumerate() {
-        let commodity = CommodityId::from_pihps_name(&raw.name)?;
-        if commodity.info().level == Level::Item {
-            items.push((row, commodity));
-        }
-    }
-    Ok(items)
 }
 
 /// `16,550` → `165,500`

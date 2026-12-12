@@ -103,14 +103,6 @@ impl CommodityId {
         COMMODITIES.iter().map(Self)
     }
 
-    /// Looks up a name as PIHPS prints it, ignoring case and stray whitespace.
-    pub fn from_pihps_name(name: &str) -> Result<Self, CoreError> {
-        let wanted = normalise(name);
-        Self::all()
-            .find(|c| normalise(c.0.pihps_name) == wanted)
-            .ok_or_else(|| CoreError::UnknownCommodity(name.to_owned()))
-    }
-
     pub fn as_str(self) -> &'static str {
         self.0.id
     }
@@ -123,11 +115,12 @@ impl CommodityId {
 impl FromStr for CommodityId {
     type Err = CoreError;
 
-    /// Parses a snake_case id such as `cabai_merah`. Use [`CommodityId::from_pihps_name`]
-    /// for names as they appear in PIHPS files.
+    /// Accepts an id (`cabai_merah`) or a name as PIHPS prints it (`Cabai Merah`),
+    /// ignoring case and stray whitespace.
     fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let wanted = normalise(s);
         Self::all()
-            .find(|c| c.as_str() == s.trim())
+            .find(|c| normalise(c.as_str()) == wanted)
             .ok_or_else(|| CoreError::UnknownCommodity(s.to_owned()))
     }
 }
@@ -166,25 +159,23 @@ mod tests {
     #[test]
     fn lookup_normalises_whitespace_and_case() {
         for name in ["Cabai Merah Keriting ", "  cabai   merah KERITING"] {
-            let id = CommodityId::from_pihps_name(name).unwrap();
+            let id = name.parse::<CommodityId>().unwrap();
             assert_eq!(id.as_str(), "cabai_merah_keriting");
         }
     }
 
     #[test]
     fn roman_numeral_suffixes_are_distinct() {
-        let i = CommodityId::from_pihps_name("Beras Kualitas Bawah I").unwrap();
-        let ii = CommodityId::from_pihps_name("Beras Kualitas Bawah II").unwrap();
+        let i = "Beras Kualitas Bawah I".parse::<CommodityId>().unwrap();
+        let ii = "Beras Kualitas Bawah II".parse::<CommodityId>().unwrap();
         assert_eq!(i.as_str(), "beras_kualitas_bawah_i");
         assert_eq!(ii.as_str(), "beras_kualitas_bawah_ii");
     }
 
     #[test]
     fn groups_and_items_are_distinguished() {
-        let group = CommodityId::from_pihps_name("Cabai Merah").unwrap().info();
-        let item = CommodityId::from_pihps_name("Cabai Merah Besar")
-            .unwrap()
-            .info();
+        let group = "Cabai Merah".parse::<CommodityId>().unwrap().info();
+        let item = "Cabai Merah Besar".parse::<CommodityId>().unwrap().info();
         assert_eq!((group.level, group.group_id), (Level::Group, "cabai_merah"));
         assert_eq!((item.level, item.group_id), (Level::Item, "cabai_merah"));
     }
@@ -192,7 +183,7 @@ mod tests {
     #[test]
     fn unknown_name_is_reported_verbatim() {
         assert!(matches!(
-            CommodityId::from_pihps_name("Kopi"),
+            "Kopi".parse::<CommodityId>(),
             Err(CoreError::UnknownCommodity(name)) if name == "Kopi"
         ));
     }
@@ -215,10 +206,11 @@ mod tests {
     }
 
     #[test]
-    fn from_str_accepts_ids_only() {
-        let id: CommodityId = "cabai_merah".parse().unwrap();
-        assert_eq!(id.info().pihps_name, "Cabai Merah");
-        assert!("Cabai Merah".parse::<CommodityId>().is_err());
+    fn id_and_name_are_interchangeable() {
+        for id in CommodityId::all() {
+            assert_eq!(id.as_str().parse::<CommodityId>().unwrap(), id);
+            assert_eq!(id.info().pihps_name.parse::<CommodityId>().unwrap(), id);
+        }
     }
 
     #[test]
