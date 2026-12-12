@@ -37,38 +37,34 @@ const MAX_DAYS_AFTER: i64 = 30;
 static TABLE: LazyLock<Vec<IslamicYear>> =
     LazyLock::new(|| parse_table(include_str!("../data/islamic_dates.csv")));
 
-/// Parses the embedded table. It is fixed at compile time, so a malformed table is a bug
+/// Parses the embedded table. It is fixed at compile time, so a malformed row is a bug
 /// that must fail loudly on first use (and in the tests below), not an input error.
-fn parse_table(text: &str) -> Vec<IslamicYear> {
-    let date = |s: &str| -> NaiveDate {
-        s.parse()
-            .unwrap_or_else(|e| panic!("bad date {s:?} in islamic_dates.csv: {e}"))
-    };
-    text.lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with('#') && !line.starts_with("year,"))
+fn parse_table(csv: &str) -> Vec<IslamicYear> {
+    csv.lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1) // column names
         .map(|line| {
-            let f: Vec<&str> = line.split(',').map(str::trim).collect();
-            assert_eq!(
-                f.len(),
-                5,
-                "expected 5 fields in islamic_dates.csv: {line:?}"
-            );
-            IslamicYear {
-                year: f[0]
-                    .parse()
-                    .unwrap_or_else(|e| panic!("bad year in islamic_dates.csv {line:?}: {e}")),
-                ramadan_start: date(f[1]),
-                idul_fitri: date(f[2]),
-                idul_adha: date(f[3]),
-                status: match f[4] {
-                    "decided" => DateStatus::Decided,
-                    "planned" => DateStatus::Planned,
-                    other => panic!("bad status {other:?} in islamic_dates.csv"),
-                },
-            }
+            parse_row(line).unwrap_or_else(|| panic!("bad row in islamic_dates.csv: {line:?}"))
         })
         .collect()
+}
+
+fn parse_row(line: &str) -> Option<IslamicYear> {
+    let fields: Vec<&str> = line.split(',').collect();
+    let &[year, ramadan_start, idul_fitri, idul_adha, status] = fields.as_slice() else {
+        return None;
+    };
+    Some(IslamicYear {
+        year: year.parse().ok()?,
+        ramadan_start: ramadan_start.parse().ok()?,
+        idul_fitri: idul_fitri.parse().ok()?,
+        idul_adha: idul_adha.parse().ok()?,
+        status: match status {
+            "decided" => DateStatus::Decided,
+            "planned" => DateStatus::Planned,
+            _ => return None,
+        },
+    })
 }
 
 /// All rows, ordered by year.
@@ -78,11 +74,7 @@ pub fn islamic_calendar() -> &'static [IslamicYear] {
 
 /// Dates are answerable only inside the years the table covers.
 fn check_in_table(date: NaiveDate) -> Result<(), CoreError> {
-    let (first, last) = match (TABLE.first(), TABLE.last()) {
-        (Some(first), Some(last)) => (first.year, last.year),
-        _ => return Err(CoreError::OutsideCalendar(date)),
-    };
-    if (first..=last).contains(&date.year()) {
+    if TABLE.iter().any(|y| y.year == date.year()) {
         Ok(())
     } else {
         Err(CoreError::OutsideCalendar(date))
@@ -110,27 +102,16 @@ pub fn idul_adha_offset(date: NaiveDate) -> Result<i32, CoreError> {
 
 fn event_offset(date: NaiveDate, event: fn(&IslamicYear) -> NaiveDate) -> Result<i32, CoreError> {
     check_in_table(date)?;
-    let next = TABLE.iter().map(event).find(|e| *e >= date);
-    let prev = TABLE.iter().rev().map(event).find(|e| *e <= date);
+    let events = || TABLE.iter().map(event);
+    let days_until_next = events().map(|e| (e - date).num_days()).find(|d| *d >= 0);
+    let days_since_last = events().map(|e| (date - e).num_days()).rfind(|d| *d >= 0);
 
-    if let Some(next) = next {
-        let days = (next - date).num_days();
-        if days <= MAX_DAYS_BEFORE {
-            return Ok(days as i32);
-        }
-    }
-    if let Some(prev) = prev {
-        let days = (date - prev).num_days();
-        if days <= MAX_DAYS_AFTER {
-            return Ok(-(days as i32));
-        }
-    }
-    // "Far from both" is only true if we know both neighbours; otherwise the answer
-    // depends on an event the table does not have.
-    if next.is_some() && prev.is_some() {
-        Ok(MAX_DAYS_BEFORE as i32)
-    } else {
-        Err(CoreError::OutsideCalendar(date))
+    match (days_since_last, days_until_next) {
+        (_, Some(until)) if until <= MAX_DAYS_BEFORE => Ok(until as i32),
+        (Some(since), _) if since <= MAX_DAYS_AFTER => Ok(-(since as i32)),
+        (Some(_), Some(_)) => Ok(MAX_DAYS_BEFORE as i32),
+        // One neighbour is missing from the table, so "far from both" would be a guess.
+        _ => Err(CoreError::OutsideCalendar(date)),
     }
 }
 

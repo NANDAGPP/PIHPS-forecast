@@ -34,6 +34,10 @@ pub enum CoreError {
     Toml(#[from] toml::de::Error),
 
     #[cfg(feature = "testutil")]
+    #[error("cannot build synthetic data: {0}")]
+    Synthetic(String),
+
+    #[cfg(feature = "testutil")]
     #[error(transparent)]
     Xlsx(#[from] rust_xlsxwriter::XlsxError),
 
