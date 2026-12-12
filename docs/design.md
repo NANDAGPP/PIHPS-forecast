@@ -9,7 +9,7 @@ The aim is a forecasting system whose numbers can be trusted, which means:
 - a pipeline that cannot leak future data,
 - an evaluation protocol that would survive review,
 - every model compared honestly against naive baselines,
-- production plumbing (tracking, drift detection, retraining, containers, CI), all written in Rust.
+- production plumbing (one command line, an HTTP service, containers, CI), all written in Rust.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -18,12 +18,12 @@ The aim is a forecasting system whose numbers can be trusted, which means:
 - A reproducible pipeline: raw PIHPS JSON → tidy clean data → features → models → walk-forward evaluation → artifacts → API.
 - Every number reported in the README comes from a generated report. Each model appears next to the naive and seasonal-naive baselines, per horizon.
 - Prediction intervals whose coverage is measured.
-- Drift detection, plus a `retrain` command that can be scheduled and that only promotes a new model if it is not worse.
-- All tests run on small synthetic fixtures, with no real data, network or MLflow. CI runs fmt, clippy and tests.
+- All tests run on small synthetic fixtures, with no real data or network. CI runs fmt, clippy and tests.
 
 **Non-goals**
 
 - Scraping PIHPS. `data/raw/` is filled from a published snapshot.
+- Drift detection, automatic retraining and an experiment tracker; see §11.
 - Deep learning, exogenous data (weather, fuel price, exchange rate), real-time ingestion.
 - Authentication, multi-tenancy, horizontal scaling of the API.
 - A frontend.
@@ -40,7 +40,7 @@ The aim is a forecasting system whose numbers can be trusted, which means:
 - Rust stable in a cargo workspace, with polars for data, smartcore and forust-ml for models, and axum for the API.
 - Input is a public snapshot of PIHPS responses, pinned to one commit and described in `docs/data.md`. This project never requests data from the PIHPS site itself.
 - Runs on a laptop. A full backtest of one commodity across all provinces should take minutes, not hours.
-- Tests must not need network access, MLflow or real data.
+- Tests must not need network access or real data.
 
 ## 4. Approaches considered
 
@@ -73,13 +73,12 @@ The target is `y_h = log p[t+h] − log p[t]`. A prediction of 0 *is* the naive 
 - Quantile loss: neither smartcore nor forust-ml offers it.
 - **Conformal intervals from walk-forward residuals (chosen):** for each commodity × horizon, take empirical quantiles of out-of-sample residuals in log space. The intervals are asymmetric, because spikes go up more than down. The method works for any model, baselines included, and coverage is measured on later folds than the ones used for calibration.
 
-### 4.5 Experiment tracking
+### 4.5 Keeping results
 
 | Option | Trade-off |
 |---|---|
-| MLflow only | Good UI and a tool employers know, but it adds an extra service. A network failure can break a run, and tests would need a server. |
-| JSON files only | Zero infrastructure and diffable in git, but no UI. |
-| **Both, behind a `Tracker` trait** (chosen) | JSON is always written and is the source of truth. MLflow is optional, talked to over its REST API, and enabled in docker-compose. If MLflow is unreachable, the run continues with a warning. |
+| MLflow | Good UI and widely known, but an extra service for a project with one experiment. |
+| **JSON in the repository** (chosen) | `reports/latest/metrics.json` is the single source of every published number, and git shows how it changed. |
 
 ## 5. Architecture
 
@@ -88,16 +87,14 @@ flowchart LR
     RAW["data/raw/pihps/*.json.gz<br/>(pinned public snapshot)"] --> ING["pihps-ingest<br/>parse, reshape, gap fill, outlier flags"]
     ING --> TIDY[("data/processed/prices.parquet")]
     TIDY --> FEAT["pihps-features<br/>lags, rolling stats, calendar, targets"]
-    FEAT --> EVAL["pihps-eval<br/>walk-forward, metrics, DM test,<br/>conformal intervals, drift (PSI)"]
+    FEAT --> EVAL["pihps-eval<br/>walk-forward, metrics, DM test,<br/>conformal intervals"]
     MOD["pihps-models<br/>naive, seasonal naive, ridge, GBM"] --> EVAL
     EVAL --> REP["reports/<br/>metrics.json + report.md"]
-    EVAL --> ART[("artifacts/<br/>models + registry.json")]
-    EVAL --> TRK["pihps-tracking<br/>JSON files + MLflow REST"]
-    TRK --> MLF[("MLflow server")]
+    EVAL --> ART[("artifacts/models.json")]
     ART --> API["pihps-api (axum)<br/>/forecast /health /metadata"]
     TIDY --> API
     FEAT -. "same feature code" .-> API
-    CLI["pihps-cli<br/>ingest, backtest, train,<br/>drift, retrain, report"] -. runs .-> ING
+    CLI["pihps-cli<br/>ingest, backtest,<br/>report, train, serve"] -. runs .-> ING
     CLI -. runs .-> EVAL
 ```
 
@@ -108,15 +105,12 @@ flowchart LR
 | `pihps-core` | Domain types (`Commodity`, `Province`, `SeriesKey`, `Horizon`), TOML config, name-mapping tables, the Islamic calendar table (Ramadan, Idul Fitri, Idul Adha; embedded CSV), and the synthetic series generator (behind a `testutil` feature) | chrono, serde |
 | `pihps-ingest` | Raw PIHPS JSON → tidy parquet | core, flate2, serde_json, polars |
 | `pihps-features` | Feature and target construction | core, polars |
-| `pihps-models` | `Forecaster` trait, baselines, ridge, GBM, serialisation | core, smartcore, forust-ml |
-| `pihps-eval` | Walk-forward splitter, metrics, Diebold–Mariano test, conformal intervals, PSI drift, report generation | core, features, models, statrs |
-| `pihps-tracking` | `Tracker` trait, JSON and MLflow implementations | core, reqwest |
-| `pihps-api` | axum HTTP server (lib + bin) | core, features, models, axum, tokio |
-| `pihps-cli` | `pihps` binary that orchestrates everything | all of the above, clap |
+| `pihps-models` | Baselines, ridge, GBM, shrinkage towards naive, saved models | core, smartcore, forust-ml |
+| `pihps-eval` | Walk-forward splitter, metrics, Diebold–Mariano test, conformal intervals, training of the serving models | core, features, models, statrs |
+| `pihps-api` | axum HTTP service | core, features, models, axum, tokio |
+| `pihps-cli` | `pihps` binary that runs everything, and the report | all of the above, clap |
 
-Two crates exist only to keep the dependencies clean:
-- `pihps-core` holds the shared types, so the other crates don't depend on each other sideways. It is not named `core` because that is the name of Rust's built-in library.
-- `pihps-tracking` keeps the HTTP client out of `eval` and `api`.
+`pihps-core` holds the shared types, so the other crates don't depend on each other sideways. It is not named `core` because that is the name of Rust's built-in library.
 
 Error handling follows the common Rust split. Library crates use `thiserror`: typed error enums that callers can match on. Binaries use `anyhow`: errors with context, printed to the user.
 
@@ -183,43 +177,46 @@ Targets: `y_h = log p[t+h] − log p[t]` for h ∈ {1, 7, 14, 28}. `target` is n
 
 **Leakage test.** This is the project's signature test. For random origins `t` in a synthetic series, perturb every value after `t` and assert that the feature row at `t` does not change. It is written with `proptest` and runs in CI.
 
-**Training/serving parity.** The API calls the same `build_features` function on the latest data window, so no separate serving code path can drift away from training.
+**Training/serving parity.** The API calls the same `build_features` function on the processed table, so no separate serving code path can drift away from training.
 
 ## 8. Models (`pihps-models`)
 
 ```rust
-pub trait Forecaster {
-    fn name(&self) -> &str;
-    fn fit(&mut self, x: &FeatureMatrix, y: &[f64]) -> Result<(), ModelError>;
-    /// Predictions are log-ratios: log(p[t+h] / p[t]).
-    fn predict(&self, x: &FeatureMatrix) -> Result<Vec<f64>, ModelError>;
+impl ModelKind {
+    pub fn fit(self, features: &FeatureMatrix, target: &[f64], config: &ModelsConfig)
+        -> Result<Model, ModelError>;
+}
+impl Model {
+    /// Predictions are log changes: ln(p[t+h] / p[t]).
+    pub fn predict(&self, features: &FeatureMatrix) -> Result<Vec<f64>, ModelError>;
 }
 ```
+
+`Model` only exists after fitting, so there is no "not fitted yet" state to handle. An enum was chosen over a trait because the set of models is fixed and a fitted model must be saved and loaded.
 
 | Model | Definition |
 |---|---|
 | `Naive` | ŷ = 0, i.e. the forecast is today's price |
 | `SeasonalNaive` | reads the `seasonal_naive_364` feature: the price 52 weeks before the target date |
-| `Ridge` | standardised with mean and std fitted on the training fold only; alpha from a small grid, chosen on an inner validation block at the end of each training window |
-| `Gbm` | forust-ml gradient boosting with fixed, conservative hyperparameters set in config (≈ depth 4, learning rate 0.05, 300 trees, row subsampling); never tuned on test folds |
+| `Ridge` | features standardised with mean and std of the training rows only; alpha fixed in config |
+| `Gbm` | forust-ml gradient boosting, starting from 0 (naive); depth 4, learning rate 0.05, 300 trees, fixed in config and never tuned on test folds |
 
-The baselines implement the same trait, so the evaluation loop treats every model identically.
+**Shrinkage towards naive.** Many prices do not move for days. Both learned models minimise squared error, so they still predict a small change every day, which costs more absolute error than it gains. An exploratory backtest showed ridge and GBM 24 to 86% worse than naive on rice and cooking oil. Each learned forecast is therefore multiplied by a factor λ ∈ {0, 0.1, …, 1}:
 
-Each fitted model is saved with a **manifest** containing:
-- the feature column list and schema hash,
-- the training cutoff,
-- the SHA-256 of the input data,
-- the git commit,
-- the conformal residual quantiles.
+1. Fit on targets known `shrinkage_days` (182) before the cutoff.
+2. Pick the λ with the smallest MAE on the origins since then whose outcome is known at the cutoff.
+3. Fit again on everything known at the cutoff, and use that λ.
 
-The API refuses to load a model whose feature schema hash does not match the running code.
+λ = 0 is naive, so a model is only trusted where it has recently earned it. No test data is involved. The idea itself, however, came from looking at the whole period, which the README discloses.
+
+**Saved models.** `artifacts/models.json` holds one model per commodity and horizon, with its feature names, λ, training cutoff, interval offsets and the SHA-256 of the data. It is one file, replaced atomically, so the models of two runs can never mix. A model whose feature names differ from those of the running code is refused at startup.
 
 ## 9. Evaluation (`pihps-eval`)
 
 **Walk-forward protocol** (expanding window):
 
 - The first cutoff comes after `initial_train_days` (default 730).
-- Models are refit every `refit_every_days` (default 28). The model fitted at cutoff `c` forecasts from every origin `t` in `(c, c + 28]`.
+- Models are refit every `refit_every_days` (default 91, which keeps a full backtest at about five minutes). The model fitted at cutoff `c` forecasts from every origin `t` in `(c, c + 91]`.
 - **Purge:** for horizon `h`, a training row with origin `t` is used only if `t + h ≤ c`, meaning its target was already known at the cutoff. Without this rule, the last `h` days of training data would peek into the test period.
 - An origin is scored only if its target is observed and not repaired.
 
@@ -231,51 +228,19 @@ The API refuses to load a model whose feature schema hash does not match the run
 - **Intervals** at 80% and 95%: empirical coverage and Winkler interval score.
 - **Regime breakdown:** Ramadan/Lebaran window vs the rest of the year, showing where models win and where they fail.
 
-**Conformal intervals.** The calibration residuals are the out-of-sample residuals (log space) from the 365 days of origins before each evaluation block. The interval is `ŷ + [q(α/2), q(1−α/2)]`. Coverage is always measured on blocks after the calibration data, so the reported coverage is honest.
+**Conformal intervals.** The calibration residuals are the out-of-sample residuals (log space) from the 365 days of origins before each evaluation block. The interval is `ŷ + [q(α/2), q(1−α/2)]`. Coverage is always measured on blocks after the calibration data, so the reported coverage is honest. The first year after the first cutoff is not scored, because its calibration history is too short.
 
-**Report.** Output goes to `reports/<run_id>/metrics.json` and `report.md`: tables per commodity × horizon with all models side by side. A model is highlighted only if the DM p-value is below 0.05. `pihps report --readme README.md` rewrites the block between `<!-- results:start -->` and `<!-- results:end -->` in the README. No number in the README is typed by hand.
+**Report.** `pihps backtest` writes `reports/latest/metrics.json`, and from it `report.md` and a chart. A model is highlighted only if it beats naive with a DM p-value below 0.05; the p-values are not corrected for the number of comparisons. `pihps report --readme README.md` rewrites the block between `<!-- results:start -->` and `<!-- results:end -->` in the README. No number in that block is typed by hand.
 
-## 10. Experiment tracking (`pihps-tracking`)
+## 10. Training the serving models
 
-```rust
-pub trait Tracker {
-    fn start_run(&mut self, name: &str, tags: &Tags) -> Result<RunId, TrackingError>;
-    fn log_params(&mut self, params: &Params) -> Result<(), TrackingError>;
-    fn log_metrics(&mut self, metrics: &[Metric]) -> Result<(), TrackingError>;
-    fn log_artifact(&mut self, path: &Path) -> Result<(), TrackingError>;
-    fn end_run(&mut self, status: RunStatus) -> Result<(), TrackingError>;
-}
-```
+`pihps train` takes, for each commodity and horizon, the model with the smallest MAE in the last backtest, and fits it on all data with the same code as the backtest. Where nothing beat naive, naive is served. It refuses to run if the backtest used other data.
 
-- `JsonFileTracker` writes `runs/<run_id>/{meta,params,metrics}.json`.
-- `MlflowTracker` uses the MLflow REST API 2.0:
-  - `experiments/get-by-name`, `experiments/create`
-  - `runs/create`, `runs/log-batch`, `runs/update`
-  - report files through the `mlflow-artifacts` proxy endpoint.
-- `FanOutTracker` always writes JSON and sends to MLflow when configured. MLflow errors become warnings.
+## 11. Later work
 
-Logged params include the full config, the data SHA-256, the git commit and the feature schema hash.
-
-Tests use temp directories for JSON and `wiremock` (a mock HTTP server) for MLflow.
-
-## 11. Drift and retraining
-
-`pihps drift` checks two kinds of drift:
-
-- **Feature drift:** PSI per feature per commodity. The reference is the champion's training window; "current" is the last 28 days. Bins are the 10 reference quantiles, with ε-smoothing. A PSI above 0.1 is a warning and above 0.25 is drift; both thresholds are a common rule of thumb and are configurable.
-- **Error drift:** the champion is re-scored on origins after its training cutoff whose targets are now known. It counts as drift if 80% interval coverage falls below 65%, or rolling MAE exceeds 1.5× the backtest MAE for that horizon. Both thresholds are configurable.
-
-The command writes `reports/drift/<date>.json` and exits with a distinct non-zero code when drift is found, so cron and scripts can branch on it.
-
-`pihps retrain [--force]`:
-
-1. Ingest any new files in `data/raw/`.
-2. Run the drift check. If there is no drift, the champion is younger than `max_model_age_days`, and `--force` is not set, exit with "nothing to do".
-3. Fit a challenger. Score challenger and champion on the most recent `recent_eval_days` (default 90).
-4. Promote the challenger if its MAE is not worse than the champion's by more than `tolerance`. If the registry is empty, the first trained model becomes champion. `artifacts/registry.json` is updated atomically (write a temp file, then rename).
-5. Log the decision and the metrics to the tracker.
-
-The command is idempotent: a second run right after the first does nothing. It can be scheduled from cron or with `docker compose run --rm cli retrain`. After a promotion, the API picks up the new model on restart. Hot reload is a stretch goal.
+- **Drift detection**: PSI per feature, and interval coverage and error on the newest outcomes.
+- **Retraining** that replaces a served model only if the new one is not worse on recent data.
+- **Explanatory data**: weather, fuel prices, harvest calendars.
 
 ## 12. API (`pihps-api`)
 
@@ -294,8 +259,7 @@ The command is idempotent: a second run right after the first does nothing. It c
     { "level": 0.8,  "lower": 49800.0, "upper": 59300.0 },
     { "level": 0.95, "lower": 46900.0, "upper": 63800.0 }
   ],
-  "naive_forecast": 52500.0,
-  "model": { "name": "gbm", "run_id": "…", "trained_until": "2026-11-30" },
+  "model": { "name": "gbm", "shrinkage_factor": 0.3, "trained_until": "2026-12-10" },
   "data_staleness_days": 1
 }
 ```
@@ -304,26 +268,26 @@ The command is idempotent: a second run right after the first does nothing. It c
 
 - `horizon` must be 1, 7, 14 or 28; otherwise the API returns 400 with the allowed list.
 - An unknown commodity or province returns 404.
-- A series with no observed price in the last `max_ffill_days` returns 422 with an explanation.
-- `GET /health` returns status, the loaded model's run id and the last data date.
+- A commodity or horizon without a trained model returns 404.
+- A series whose newest price is more than `max_ffill_days` older than the newest of all returns 422 with an explanation.
+- Every error is JSON: `{"error": "..."}`.
+- `GET /health` returns the status, the number of forecasts and the last price date.
 - `GET /metadata` returns the available commodities, provinces and horizons.
-- State is loaded once at startup into an `Arc<AppState>`: the registry, the models, and the latest feature row per series.
-- Logging uses `tracing` with per-request spans. The server shuts down gracefully, and configuration comes from environment variables.
-- Tests run in-process with `tower::ServiceExt::oneshot` against a model trained on fixture data.
+- All forecasts (one per series and horizon) are computed at startup and looked up per request. Prices only change when new data is ingested, and then the service is restarted.
+- Logging uses `tracing`, one line per request. The service finishes open requests on SIGTERM.
+- Tests run in-process with `tower::ServiceExt::oneshot`. One of them checks that the served number equals what the evaluation code predicts for the same origin.
 
 ## 13. CLI (`pihps-cli`)
 
 ```
-pihps ingest       --config configs/default.toml
-pihps backtest     --config configs/default.toml [--commodity <id>]
-pihps train        --config configs/default.toml
-pihps drift        --config configs/default.toml
-pihps retrain      --config configs/default.toml [--force]
-pihps report       --run <run_id> [--readme README.md]
-pihps gen-fixtures --out tests/fixtures
+pihps ingest                        raw snapshot to processed prices
+pihps backtest                      evaluate every model, write reports/latest
+pihps report [--readme README.md]   write the report again from metrics.json
+pihps train                         fit the best models on all data
+pihps serve  [--address <ip:port>]  answer requests over HTTP
 ```
 
-All settings live in `configs/default.toml`: commodities, horizons, walk-forward parameters, model hyperparameters, interval levels, drift thresholds and tracker settings.
+Every command takes `--config`, by default `configs/default.toml`, which holds all settings: commodities, horizons, walk-forward parameters, model hyperparameters and interval levels.
 
 ## 14. Testing strategy
 
@@ -335,13 +299,14 @@ All settings live in `configs/default.toml`: commodities, horizons, walk-forward
   - AR(1) noise,
   - rare persistent shocks.
 
-  It also injects structural gaps (weekends, holidays) and typo outliers (×10). Small raw files in the PIHPS JSON layout are generated from it and checked into `tests/fixtures/` (< 1 MB) for the ingest tests, together with a manifest of every injected fault. `pihps gen-fixtures` regenerates them.
-- **Property tests** (`proptest`):
-  - metric invariants (MAE ≥ 0, sMAPE ∈ [0, 200]),
-  - leakage invariance,
-  - PSI(x, x) ≈ 0.
+  It also injects structural gaps (weekends, holidays) and typo outliers (×10). Small raw files in the PIHPS JSON layout are generated from it and checked into `tests/fixtures/` (< 1 MB) for the ingest tests, together with a manifest of every injected fault. The example `gen_fixtures` regenerates them.
+- **Property tests** (`proptest`): cleaning never uses later reports; features never use later prices.
+- **Training leakage.** Rewriting every outcome after a cutoff must not change any model fitted at that cutoff.
+- **Statistics.** Metrics, the Diebold–Mariano test and the Winkler score are compared with calculations by hand. On simulated forecasts without a real difference, the test must raise about 5% false alarms.
 - **Learnability check.** On synthetic data with a known Lebaran effect, ridge must beat naive at h = 28. This proves the pipeline can learn real signal. The seed is fixed, so the test is deterministic.
-- **HTTP tests:** axum `oneshot`, and `wiremock` for MLflow.
+- **End to end.** The compiled command runs on the fixtures from raw files to trained models, and two backtests of the same data must give identical results.
+- **HTTP tests** with axum and `oneshot`, without opening a port.
+- **Real data.** Tests marked `#[ignore]` check the counts in `docs/data.md`; they run by hand because the data is not in the repository.
 - **CI** (GitHub Actions):
   - `cargo fmt --check`
   - `cargo clippy --workspace --all-targets -- -D warnings`
@@ -350,12 +315,11 @@ All settings live in `configs/default.toml`: commodities, horizons, walk-forward
 
 ## 15. Packaging
 
-- **Dockerfile:** a multi-stage build with `cargo-chef`. Dependencies (polars is heavy) are compiled in a cached layer, so code changes rebuild quickly. The runtime image is `debian:bookworm-slim`, runs as a non-root user, and contains only the `pihps` and `pihps-api` binaries.
-- **docker-compose.yml** defines three services:
-  - `api`: mounts `./artifacts` and `./data/processed` read-only, listens on port 8080, healthcheck on `/health`.
-  - `mlflow`: official `ghcr.io/mlflow/mlflow` image, SQLite backend, local artifact volume, port 5000.
-  - `cli`: under the `jobs` profile, for `backtest` and `retrain`.
-- **GitHub Actions:** `ci.yml` (fmt, clippy, test), plus a Docker build job on `main` (build only, no push).
+- **Dockerfile:** a multi-stage build. Cache mounts keep compiled dependencies between builds. The runtime image is `debian:bookworm-slim`, runs as a non-root user, and contains only the `pihps` binary and the configuration.
+- **docker-compose.yml** defines two services:
+  - `api`: mounts `./artifacts` and `./data/processed` read-only and listens on port 8080.
+  - `pihps`: under the `jobs` profile, for `ingest`, `backtest`, `report` and `train`.
+- **GitHub Actions:** `ci.yml` (fmt, clippy, test), plus a Docker build on `main` (build only, no push).
 
 ## 16. Repository layout
 
@@ -370,16 +334,14 @@ pihps-forecast/
 │   ├── pihps-features/
 │   ├── pihps-models/
 │   ├── pihps-eval/
-│   ├── pihps-tracking/
 │   ├── pihps-api/
 │   └── pihps-cli/
 ├── data/
 │   ├── raw/                 # pinned PIHPS snapshot (git-ignored)
 │   └── processed/           # tidy parquet (git-ignored)
 ├── tests/fixtures/          # synthetic data, committed
-├── artifacts/               # trained models + registry.json (git-ignored)
-├── runs/                    # JSON experiment tracking (git-ignored)
-├── reports/                 # generated evaluation reports (latest committed)
+├── artifacts/               # trained models (git-ignored)
+├── reports/                 # generated evaluation report, committed
 ├── docs/                    # design.md (this document), data.md
 ├── scripts/fetch_data.sh    # downloads the pinned snapshot
 ├── Dockerfile
@@ -388,22 +350,7 @@ pihps-forecast/
 └── README.md
 ```
 
-## 17. Build order
-
-Each step ends with passing tests and a clean clippy run before the next one starts.
-
-0. Install Rust (rustup), `git init`, workspace skeleton, `rust-toolchain.toml`, CI workflow, lints.
-1. `pihps-core`, the synthetic generator and the fixtures.
-2. `pihps-ingest`, checked against the official prices in a hand-made PIHPS download.
-3. `pihps-features`, including the leakage test.
-4. `pihps-models`.
-5. `pihps-eval`: walk-forward, metrics, DM test, conformal intervals, PSI and the report.
-6. `pihps-tracking`.
-7. `pihps-cli`.
-8. `pihps-api`.
-9. Docker, compose, and the README with real results.
-
-## 18. Risks and limitations
+## 17. Risks and limitations
 
 - **Data source.** The snapshot repository has no licence file, so its data is never committed here; `scripts/fetch_data.sh` downloads the pinned commit. The prices are Bank Indonesia's and are credited as such.
 - **Scope:** traditional markets, 21 items, 34 provinces, from 2018. This covers nine Lebaran cycles, COVID and the 2022 cooking-oil crisis.

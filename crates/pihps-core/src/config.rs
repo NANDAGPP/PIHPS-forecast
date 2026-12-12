@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::hash::Hash;
 use std::path::{Path, PathBuf};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{CommodityId, CoreError, Horizon, Level};
 
@@ -18,6 +18,9 @@ pub struct Config {
     pub data: DataConfig,
     pub outlier: OutlierConfig,
     pub holiday: HolidayConfig,
+    pub models: ModelsConfig,
+    pub evaluation: EvaluationConfig,
+    pub output: OutputConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -51,6 +54,46 @@ pub struct HolidayConfig {
     pub min_province_share: f64,
 }
 
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelsConfig {
+    pub ridge_alpha: f64,
+    /// How many days before the training cutoff decide the shrinkage towards naive.
+    pub shrinkage_days: u32,
+    pub gbm: GbmConfig,
+}
+
+/// Gradient boosting settings. They are fixed in advance, never tuned on test data.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GbmConfig {
+    pub trees: usize,
+    pub learning_rate: f32,
+    pub max_depth: usize,
+    /// Fewest training rows in a leaf.
+    pub min_leaf_weight: f32,
+    pub l2: f32,
+}
+
+/// Walk-forward evaluation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EvaluationConfig {
+    /// Days between the first usable origin and the first cutoff.
+    pub initial_train_days: u32,
+    pub refit_every_days: u32,
+    /// Days of past out-of-sample errors used to build prediction intervals.
+    pub calibration_days: u32,
+    pub interval_levels: Vec<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OutputConfig {
+    pub reports_dir: PathBuf,
+    pub artifacts_path: PathBuf,
+}
+
 impl Config {
     pub fn from_toml_str(text: &str) -> Result<Self, CoreError> {
         let config: Config = toml::from_str(text)?;
@@ -73,6 +116,9 @@ impl Config {
             data,
             outlier,
             holiday,
+            models,
+            evaluation,
+            output: _,
         } = self;
 
         require(is_non_empty_set(horizons), || {
@@ -111,8 +157,55 @@ impl Config {
         let share = holiday.min_province_share;
         require(share > 0.0 && share <= 1.0, || {
             format!("holiday.min_province_share must be above 0 and at most 1, got {share}")
+        })?;
+        models.validate()?;
+        evaluation.validate()
+    }
+}
+
+impl ModelsConfig {
+    fn validate(&self) -> Result<(), CoreError> {
+        let gbm = &self.gbm;
+        for (name, valid) in [
+            ("models.ridge_alpha", is_positive(self.ridge_alpha)),
+            ("models.shrinkage_days", self.shrinkage_days > 0),
+            ("models.gbm.trees", gbm.trees > 0),
+            (
+                "models.gbm.learning_rate",
+                is_positive(gbm.learning_rate.into()),
+            ),
+            ("models.gbm.max_depth", gbm.max_depth > 0),
+            (
+                "models.gbm.min_leaf_weight",
+                is_positive(gbm.min_leaf_weight.into()),
+            ),
+            ("models.gbm.l2", gbm.l2.is_finite() && gbm.l2 >= 0.0),
+        ] {
+            require(valid, || format!("{name} is out of range"))?;
+        }
+        Ok(())
+    }
+}
+
+impl EvaluationConfig {
+    fn validate(&self) -> Result<(), CoreError> {
+        for (name, days) in [
+            ("initial_train_days", self.initial_train_days),
+            ("refit_every_days", self.refit_every_days),
+            ("calibration_days", self.calibration_days),
+        ] {
+            require(days > 0, || format!("evaluation.{name} must be at least 1"))?;
+        }
+        let levels = &self.interval_levels;
+        let valid = levels.iter().all(|level| *level > 0.0 && *level < 1.0);
+        require(valid && !levels.is_empty(), || {
+            "evaluation.interval_levels must be non-empty and between 0 and 1".to_owned()
         })
     }
+}
+
+fn is_positive(value: f64) -> bool {
+    value.is_finite() && value > 0.0
 }
 
 fn require(condition: bool, message: impl FnOnce() -> String) -> Result<(), CoreError> {
@@ -201,6 +294,16 @@ mod tests {
                 "min_province_share = nan",
                 "holiday.min_province_share",
             ),
+            ("ridge_alpha = 100.0", "ridge_alpha = -1.0", "ridge_alpha"),
+            ("trees = 300", "trees = 0", "trees"),
+            ("l2 = 1.0", "l2 = nan", "l2"),
+            (
+                "calibration_days = 365",
+                "calibration_days = 0",
+                "calibration_days",
+            ),
+            ("[0.8, 0.95]", "[0.8, 1.0]", "interval_levels"),
+            ("[0.8, 0.95]", "[]", "interval_levels"),
             (commodities, "[]", "commodities"),
             (
                 commodities,

@@ -1,0 +1,26 @@
+services:
+  # docker compose up
+  api:
+    build: .
+    image: pihps
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+      - ./artifacts:/app/artifacts:ro
+    healthcheck:
+      # The image has no HTTP client, but bash can tell whether the port answers.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      start_period: 30s
+
+  # docker compose run --rm pihps ingest (or backtest, report, train)
+  pihps:
+    build: .
+    image: pihps
+    profiles: [jobs]
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports

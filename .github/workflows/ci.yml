@@ -25,3 +25,14 @@ jobs:
         run: cargo clippy --workspace --locked -- -D warnings
       - name: Test
         run: cargo test --workspace --all-features --locked
+
+  image:
+    name: Docker image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build --tag pihps .
+      - name: Run
+        run: docker run --rm pihps --version

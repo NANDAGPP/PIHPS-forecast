@@ -4,6 +4,7 @@ pub mod calendar;
 pub mod catalog;
 pub mod config;
 pub mod error;
+pub mod files;
 pub mod horizon;
 #[cfg(feature = "testutil")]
 pub mod synthetic;

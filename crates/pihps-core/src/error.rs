@@ -11,7 +11,7 @@ use chrono::NaiveDate;
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
     #[error(
-        "unknown commodity {0:?}; use an id like \"cabai_merah\" or a name like \"Cabai Merah\""
+        "unknown commodity {0:?}; use an id like \"cabai_merah_keriting\" or a name like \"Cabai Merah Keriting\""
     )]
     UnknownCommodity(String),
 

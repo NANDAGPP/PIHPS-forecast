@@ -1,0 +1,28 @@
+[package]
+name = "pihps-eval"
+version = "0.1.0"
+description = "Walk-forward evaluation: training cutoffs, metrics, significance and intervals"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+pihps-core.workspace = true
+pihps-features.workspace = true
+pihps-models.workspace = true
+chrono.workspace = true
+polars.workspace = true
+rayon.workspace = true
+serde.workspace = true
+statrs.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+pihps-core = { workspace = true, features = ["testutil"] }
+proptest.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rand_distr.workspace = true
+
+[lints]
+workspace = true
