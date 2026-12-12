@@ -415,6 +415,7 @@ Each step ends with passing tests, a clean clippy run, and a review before the n
 - **smartcore `XGRegressor` is new.** The fallback is forust-ml behind the same `Forecaster` trait.
 - **polars Rust API changes between releases.** The version is pinned. The first build takes several minutes.
 - **The Islamic calendar table covers 2016–2027** and must be extended every year. Calendar functions return an error, never a silent default, when a date needs an event outside the table.
+- **Naive will be hard to beat one day ahead.** At h = 1, 91% of rice, 88% of cooking oil, 42% of shallot and 24% of chili prices equal the last one. Models have the best chance on chili and shallot, and from h = 7 on. Step 5 reports every horizon either way.
 - A series yields training rows only after 365 days of history, because of the 364-day lag (§7).
 
 ## 19. Left to the builder

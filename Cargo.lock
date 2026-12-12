@@ -1472,6 +1472,7 @@ dependencies = [
  "pihps-core",
  "pihps-ingest",
  "polars",
+ "proptest",
  "thiserror",
 ]
 

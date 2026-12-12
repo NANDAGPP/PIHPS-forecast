@@ -1,14 +1,9 @@
 //! Builds features from the committed fixtures, through the real ingest code.
 
-// Clippy's `allow-unwrap-in-tests` does not reach helper functions of integration tests.
-#![allow(clippy::unwrap_used)]
-
-mod common;
-
 use std::collections::{HashMap, HashSet};
 
+use crate::common::{fixture_dir, fixture_prices};
 use chrono::NaiveDate;
-use common::{fixture_dir, fixture_prices};
 use pihps_core::Horizon;
 use pihps_core::synthetic::faults::FaultKind;
 use pihps_core::synthetic::fixtures::read_fixture_manifest;
