@@ -19,8 +19,9 @@ const fn province(id: &'static str, name: &'static str) -> ProvinceInfo {
     ProvinceInfo { id, name }
 }
 
-/// Includes the four Papua provinces created in 2022.
-static PROVINCES: [ProvinceInfo; 38] = [
+/// Without the four provinces split from Papua in 2022: PIHPS does not report them. Should
+/// it start to, ingest stops at the unknown name instead of dropping their prices.
+static PROVINCES: [ProvinceInfo; 34] = [
     province("aceh", "Aceh"),
     province("sumatera_utara", "Sumatera Utara"),
     province("sumatera_barat", "Sumatera Barat"),
@@ -55,10 +56,6 @@ static PROVINCES: [ProvinceInfo; 38] = [
     province("maluku_utara", "Maluku Utara"),
     province("papua", "Papua"),
     province("papua_barat", "Papua Barat"),
-    province("papua_selatan", "Papua Selatan"),
-    province("papua_tengah", "Papua Tengah"),
-    province("papua_pegunungan", "Papua Pegunungan"),
-    province("papua_barat_daya", "Papua Barat Daya"),
 ];
 
 /// A province known to the catalog.
@@ -158,9 +155,18 @@ mod tests {
     }
 
     #[test]
-    fn catalog_has_38_unique_provinces() {
+    fn catalog_has_the_34_reported_provinces() {
         let ids: HashSet<_> = ProvinceId::all().map(ProvinceId::as_str).collect();
-        assert_eq!(ids.len(), 38);
+        assert_eq!(ids.len(), 34);
+        assert!(ids.contains("papua") && ids.contains("papua_barat"));
+        for unreported in [
+            "papua_selatan",
+            "papua_tengah",
+            "papua_pegunungan",
+            "papua_barat_daya",
+        ] {
+            assert!(unreported.parse::<ProvinceId>().is_err(), "{unreported}");
+        }
     }
 
     #[test]

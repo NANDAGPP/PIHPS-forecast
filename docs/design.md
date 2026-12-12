@@ -146,7 +146,7 @@ Canonical tidy schema (`data/processed/prices.parquet`):
 
 | Finding | Consequence |
 |---|---|
-| 1.56 million province prices; 703 of 714 possible series exist, 9 have stopped | Series that stopped or are too short are excluded by `min_history_days` |
+| 1.56 million province prices; 703 of 714 possible series exist, 9 have stopped | A series needs 365 days of history before it yields a training row (§7) |
 | Lebaran 2022: 10 days without reports in almost every province | `max_ffill_days = 14` |
 | Since 2023, PIHPS repeats the last price on holidays instead of reporting none. On 3 April 2025, 31 of 34 provinces had every item unchanged | A repeated price is not an observation; it must not be scored |
 | A trailing Hampel filter (k = 5) flags 20% of all prices | Rejected |
@@ -175,11 +175,13 @@ Features are built with polars lazy expressions, grouped by series. Everything i
 | Volatility | std of daily log returns over 7 and 28 days |
 | Cross-province | `log p[t] − log median over provinces of p[t]`, same commodity |
 | Year-ago | `log p[t] − log p[t−364]` (aligned on weekday) |
-| Seasonal-naive inputs | `log p[t+h−s·⌈h/s⌉] − log p[t]`, s ∈ {7, 364}, read by the seasonal-naive baseline |
+| Seasonal-naive input | `log p[t+h−364] − log p[t]`, read by the seasonal-naive baseline. There is no 7-day version: at h = 7, 14 and 28 it would read `p[t]`, which is the naive forecast. |
 | Calendar (of the target date) | month sin/cos, days to next Idul Fitri (clipped −30..60), `is_ramadan`, days to Idul Adha (clipped), `is_year_end` (15 Dec–5 Jan) |
-| Province | one-hot |
+| Province | one-hot over the 34 provinces of the catalog |
 
-Targets: `y_h = log p[t+h] − log p[t]` for h ∈ {1, 7, 14, 28}. The target is null unless the value at `t + h` is observed and not an outlier.
+Origins are calendar days, and `p[t]` is `price_clean`. A window must be complete: a feature that needs a missing price is null, and rows with null features are dropped rather than imputed. This costs 0.03% of the rows that have enough history.
+
+Targets: `y_h = log p[t+h] − log p[t]` for h ∈ {1, 7, 14, 28}. `target` is null unless the price at `t + h` is `observed`. A second column, `target_incl_carried`, also accepts `carried_forward` prices; it is only used to report how much leaving those days out matters.
 
 **Leakage test.** This is the project's signature test. For random origins `t` in a synthetic series, perturb every value after `t` and assert that the feature row at `t` does not change. It is written with `proptest` and runs in CI.
 
@@ -199,7 +201,7 @@ pub trait Forecaster {
 | Model | Definition |
 |---|---|
 | `Naive` | ŷ = 0, i.e. the forecast is today's price |
-| `SeasonalNaive(s)` | reads the matching seasonal-naive feature column; s ∈ {7, 364} |
+| `SeasonalNaive` | reads the `seasonal_naive_364` feature: the price 52 weeks before the target date |
 | `Ridge` | standardised with mean and std fitted on the training fold only; alpha from a small grid, chosen on an inner validation block at the end of each training window |
 | `Gbm` | smartcore `XGRegressor` with fixed, conservative hyperparameters set in config (≈ depth 4, learning rate 0.05, 300 trees, row subsampling); never tuned on test folds |
 
@@ -407,13 +409,14 @@ Each step ends with passing tests, a clean clippy run, and a review before the n
 
 - **Data source.** The snapshot repository has no licence file, so its data is never committed here; `scripts/fetch_data.sh` downloads the pinned commit. The prices are Bank Indonesia's and are credited as such.
 - **Scope:** traditional markets, 21 items, 34 provinces, from 2018. This covers nine Lebaran cycles, COVID and the 2022 cooking-oil crisis.
-- **PIHPS reports 34 provinces, not 38.** Prices for the four provinces split from Papua in 2022 are not published separately.
+- **PIHPS reports 34 provinces, not 38.** Prices for the four provinces split from Papua in 2022 are not published separately, so the catalog leaves them out. If they ever appear, ingest stops with an unknown-region error.
 - **Carried-forward days are inferred**, not labelled by PIHPS. The rule in §6 is conservative, and its effect on the results is reported.
 - **Compute budget.** GBM refits every 28 days across all commodities may be slow with a from-scratch XGBoost implementation. If the step-4 benchmark shows this, `refit_every_days` goes up to 91 for GBM, and the README says so.
 - **smartcore `XGRegressor` is new.** The fallback is forust-ml behind the same `Forecaster` trait.
 - **polars Rust API changes between releases.** The version is pinned. The first build takes several minutes.
 - **The Islamic calendar table covers 2016–2027** and must be extended every year. Calendar functions return an error, never a silent default, when a date needs an event outside the table.
-- Series with short history are excluded by a minimum-history rule (`min_history_days`, default 365).
+- **Naive will be hard to beat one day ahead.** At h = 1, 91% of rice, 88% of cooking oil, 42% of shallot and 24% of chili prices equal the last one. Models have the best chance on chili and shallot, and from h = 7 on. Step 5 reports every horizon either way.
+- A series yields training rows only after 365 days of history, because of the 364-day lag (§7).
 
 ## 19. Left to the builder
 

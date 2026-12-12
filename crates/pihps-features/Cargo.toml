@@ -1,0 +1,21 @@
+[package]
+name = "pihps-features"
+version = "0.1.0"
+description = "Builds leakage-free features and targets from the processed PIHPS prices"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+pihps-core.workspace = true
+chrono.workspace = true
+polars = { workspace = true, features = ["lazy", "log", "rolling_window"] }
+thiserror.workspace = true
+
+[dev-dependencies]
+pihps-core = { workspace = true, features = ["testutil"] }
+pihps-ingest.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

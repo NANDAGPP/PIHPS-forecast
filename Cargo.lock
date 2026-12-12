@@ -1465,6 +1465,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "pihps-features"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "pihps-core",
+ "pihps-ingest",
+ "polars",
+ "proptest",
+ "thiserror",
+]
+
+[[package]]
 name = "pihps-ingest"
 version = "0.1.0"
 dependencies = [

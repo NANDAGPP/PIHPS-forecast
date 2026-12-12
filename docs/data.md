@@ -35,7 +35,7 @@ The hand-made download covers the national average only, so the province prices 
 1. **Prices are repeated on holidays.** Until 2022 a holiday has no price. Since 2023 most provinces show the previous price again: on 81 dates from 2023 to 2026, at least 20 of 34 provinces had every item unchanged. These look like reports but are not. See `docs/design.md` §6 for how they are detected.
 2. **Typos.** For example garlic in Papua Barat at 235,000 on 26 June 2020, against a usual 47,000.
 3. **Series that stop.** Nine series ended before November 2026; four of them are large red chili.
-4. **34 provinces, not 38.** The provinces created from Papua in 2022 are not reported separately.
+4. **34 provinces, not 38.** The provinces created from Papua in 2022 are not reported separately, so the catalog leaves them out.
 
 ## What ingest makes of it
 
