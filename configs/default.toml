@@ -28,3 +28,30 @@ max_ratio = 4.0
 # reporting fewer than min_items items that day are too thin to judge.
 min_items = 10
 min_province_share = 0.5
+
+[models]
+# Penalty on standardised ridge coefficients.
+ridge_alpha = 100.0
+# Learned forecasts are shrunk towards naive by a factor chosen on this many days before
+# the training cutoff.
+shrinkage_days = 182
+
+[models.gbm]
+trees = 300
+learning_rate = 0.05
+max_depth = 4
+min_leaf_weight = 50.0
+l2 = 1.0
+
+[evaluation]
+# Training history before the first evaluated forecast.
+initial_train_days = 730
+# Every model is fitted again after this many days.
+refit_every_days = 91
+# Past forecast errors that the prediction intervals are built from.
+calibration_days = 365
+interval_levels = [0.8, 0.95]
+
+[output]
+reports_dir = "reports/latest"
+artifacts_path = "artifacts/models.json"
