@@ -177,11 +177,11 @@ Features are built with polars lazy expressions, grouped by series. Everything i
 | Year-ago | `log p[t] − log p[t−364]` (aligned on weekday) |
 | Seasonal-naive input | `log p[t+h−364] − log p[t]`, read by the seasonal-naive baseline. There is no 7-day version: at h = 7, 14 and 28 it would read `p[t]`, which is the naive forecast. |
 | Calendar (of the target date) | month sin/cos, days to next Idul Fitri (clipped −30..60), `is_ramadan`, days to Idul Adha (clipped), `is_year_end` (15 Dec–5 Jan) |
-| Province | one-hot |
+| Province | one-hot over the 34 provinces of the catalog |
 
 Origins are calendar days, and `p[t]` is `price_clean`. A window must be complete: a feature that needs a missing price is null, and rows with null features are dropped rather than imputed. This costs 0.03% of the rows that have enough history.
 
-Targets: `y_h = log p[t+h] − log p[t]` for h ∈ {1, 7, 14, 28}. The target is null unless the value at `t + h` is observed and not an outlier.
+Targets: `y_h = log p[t+h] − log p[t]` for h ∈ {1, 7, 14, 28}. `target` is null unless the price at `t + h` is `observed`. A second column, `target_incl_carried`, also accepts `carried_forward` prices; it is only used to report how much leaving those days out matters.
 
 **Leakage test.** This is the project's signature test. For random origins `t` in a synthetic series, perturb every value after `t` and assert that the feature row at `t` does not change. It is written with `proptest` and runs in CI.
 

@@ -2,12 +2,13 @@
 
 use std::collections::HashMap;
 
+use pihps_core::ProvinceId;
 use polars::prelude::{DataFrame, PolarsError};
 
 use crate::FeatureError;
 
-/// Every column must exist with the right type, and the rows of each series must be
-/// consecutive days.
+/// Every column must exist with the right type, provinces must be in the catalog, and the
+/// rows of each series must be consecutive days.
 pub(crate) fn check(prices: &DataFrame) -> Result<(), FeatureError> {
     prices.column("price")?.f64()?;
     prices.column("price_clean")?.f64()?;
@@ -28,12 +29,18 @@ pub(crate) fn check(prices: &DataFrame) -> Result<(), FeatureError> {
                 PolarsError::ComputeError("null commodity, province or date".into()).into(),
             );
         };
-        let previous = last_dates.insert((commodity, province), date);
-        if previous.is_some_and(|previous| previous.succ_opt() != Some(date)) {
-            return Err(FeatureError::NotConsecutive {
-                series: format!("{commodity} in {province}"),
-                date,
-            });
+        match last_dates.insert((commodity, province), date) {
+            // Otherwise the row would get no province feature at all.
+            None => {
+                province.parse::<ProvinceId>()?;
+            }
+            Some(previous) if previous.succ_opt() == Some(date) => {}
+            Some(_) => {
+                return Err(FeatureError::NotConsecutive {
+                    series: format!("{commodity} in {province}"),
+                    date,
+                });
+            }
         }
     }
     Ok(())
@@ -85,6 +92,13 @@ mod tests {
             build(&repeated),
             Err(FeatureError::NotConsecutive { .. })
         ));
+    }
+
+    #[test]
+    fn unknown_province_is_an_error() {
+        let rows = series(CHILI, "atlantis", "2022-01-01", [1000.0; 3]);
+        let error = build(&rows).unwrap_err();
+        assert!(error.to_string().contains("atlantis"), "{error}");
     }
 
     #[test]

@@ -16,6 +16,15 @@ const VOLATILITY_WINDOWS: [usize; 2] = [7, 28];
 /// 52 weeks rather than 365 days, so the day of the week matches.
 const YEAR_DAYS: u16 = LOOKBACK_DAYS;
 
+/// The features in the order [`features`] returns them.
+pub(crate) fn names() -> Vec<String> {
+    let returns = RETURN_LAGS.map(|lag| format!("return_{lag}"));
+    let means = MEAN_WINDOWS.map(|window| format!("vs_mean_{window}"));
+    let volatilities = VOLATILITY_WINDOWS.map(|window| format!("volatility_{window}"));
+    let others = ["vs_provinces", "year_ago", "seasonal_naive_364"].map(str::to_owned);
+    [&returns[..], &means, &volatilities, &others].concat()
+}
+
 /// One named expression per feature, for a table whose series are consecutive days.
 pub(crate) fn features(horizon: Horizon) -> PolarsResult<Vec<Expr>> {
     let mut features = Vec::new();

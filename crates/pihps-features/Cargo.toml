@@ -12,5 +12,9 @@ chrono.workspace = true
 polars = { workspace = true, features = ["lazy", "log", "rolling_window"] }
 thiserror.workspace = true
 
+[dev-dependencies]
+pihps-core = { workspace = true, features = ["testutil"] }
+pihps-ingest.workspace = true
+
 [lints]
 workspace = true
