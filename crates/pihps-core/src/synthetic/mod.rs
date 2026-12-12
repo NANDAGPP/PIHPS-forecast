@@ -16,6 +16,10 @@
 //! price         = round(p / 50) * 50
 //! ```
 
+pub mod fixtures;
+pub mod raw;
+pub mod xlsx;
+
 use std::f64::consts::TAU;
 
 use chrono::{Datelike, NaiveDate};

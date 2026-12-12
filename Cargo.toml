@@ -8,6 +8,9 @@ rust-version = "1.100"
 publish = false
 
 [workspace.dependencies]
+calamine = "0.40.0"
+rust_xlsxwriter = "0.105.0"
+tempfile = "3.27.0"
 rand = "0.10.5"
 rand_chacha = "0.10.0"
 rand_distr = "0.6.0"

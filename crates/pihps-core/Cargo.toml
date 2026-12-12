@@ -15,12 +15,20 @@ toml.workspace = true
 rand = { workspace = true, optional = true }
 rand_chacha = { workspace = true, optional = true }
 rand_distr = { workspace = true, optional = true }
+rust_xlsxwriter = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 
 [features]
-testutil = ["dep:rand", "dep:rand_chacha", "dep:rand_distr"]
+testutil = ["dep:rand", "dep:rand_chacha", "dep:rand_distr", "dep:rust_xlsxwriter", "dep:serde_json"]
 
 [dev-dependencies]
+calamine.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
+
+[[example]]
+name = "gen_fixtures"
+required-features = ["testutil"]
 
 [lints]
 workspace = true

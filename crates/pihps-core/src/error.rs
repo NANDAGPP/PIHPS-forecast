@@ -32,4 +32,12 @@ pub enum CoreError {
 
     #[error("config is not valid TOML: {0}")]
     Toml(#[from] toml::de::Error),
+
+    #[cfg(feature = "testutil")]
+    #[error(transparent)]
+    Xlsx(#[from] rust_xlsxwriter::XlsxError),
+
+    #[cfg(feature = "testutil")]
+    #[error(transparent)]
+    Json(#[from] serde_json::Error),
 }
