@@ -17,6 +17,7 @@ pub struct Config {
     pub horizons: Vec<Horizon>,
     pub data: DataConfig,
     pub outlier: OutlierConfig,
+    pub holiday: HolidayConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -28,19 +29,28 @@ pub struct DataConfig {
     pub max_ffill_days: u32,
     /// Series with less history are excluded from training.
     pub min_history_days: u32,
-    /// Which PIHPS rows are modelled: group averages or individual items.
-    pub model_level: Level,
+    /// The items to model. Groups are not allowed: the raw data does not contain them.
     pub commodities: Vec<CommodityId>,
 }
 
-/// Hampel filter settings for typo detection on log price.
+/// Typo detection: a price is compared with the median of the observed prices before it.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OutlierConfig {
-    /// Rolling window length in observations; odd so the window is centred.
+    /// How many previous observed prices the median covers.
     pub window: usize,
-    /// Threshold in units of the (scaled) median absolute deviation.
-    pub k: f64,
+    /// A price more than this many times above or below the median is an outlier.
+    pub max_ratio: f64,
+}
+
+/// Detection of holidays on which PIHPS repeated the previous prices.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HolidayConfig {
+    /// A province is only judged on days when it reports at least this many items.
+    pub min_items: usize,
+    /// Share of reporting provinces that must repeat every price for the day to count.
+    pub min_province_share: f64,
 }
 
 impl Config {
@@ -64,6 +74,7 @@ impl Config {
             horizons,
             data,
             outlier,
+            holiday,
         } = self;
 
         require(is_non_empty_set(horizons), || {
@@ -76,21 +87,32 @@ impl Config {
             "data.commodities must be non-empty and unique".to_owned()
         })?;
         for commodity in &data.commodities {
-            require(commodity.info().level == data.model_level, || {
-                format!(
-                    "data.commodities contains {commodity}, which is not at model_level {:?}",
-                    data.model_level
-                )
+            require(commodity.info().level == Level::Item, || {
+                format!("data.commodities contains {commodity}, which is a group, not an item")
             })?;
         }
-        require(outlier.window >= 3 && outlier.window % 2 == 1, || {
+        require(outlier.window > 0, || {
+            "outlier.window must be at least 1".to_owned()
+        })?;
+        require(
+            outlier.max_ratio.is_finite() && outlier.max_ratio > 1.0,
+            || {
+                format!(
+                    "outlier.max_ratio must be finite and above 1, got {}",
+                    outlier.max_ratio
+                )
+            },
+        )?;
+        let item_count = CommodityId::items().count();
+        require((1..=item_count).contains(&holiday.min_items), || {
             format!(
-                "outlier.window must be odd and at least 3, got {}",
-                outlier.window
+                "holiday.min_items must be between 1 and {item_count}, got {}",
+                holiday.min_items
             )
         })?;
-        require(outlier.k.is_finite() && outlier.k > 0.0, || {
-            format!("outlier.k must be positive and finite, got {}", outlier.k)
+        let share = holiday.min_province_share;
+        require(share > 0.0 && share <= 1.0, || {
+            format!("holiday.min_province_share must be above 0 and at most 1, got {share}")
         })
     }
 }
@@ -130,15 +152,22 @@ mod tests {
         assert_eq!(config.horizons, Horizon::all());
         assert_eq!(config.data.max_ffill_days, 14);
         assert_eq!(config.data.min_history_days, 365);
-        assert_eq!(config.data.model_level, Level::Group);
         assert_eq!(config.data.commodities.len(), 4);
-        assert_eq!((config.outlier.window, config.outlier.k), (15, 5.0));
+        assert_eq!((config.outlier.window, config.outlier.max_ratio), (15, 4.0));
+        assert_eq!(config.holiday.min_items, 10);
+        assert_eq!(config.holiday.min_province_share, 0.5);
     }
 
     #[test]
     fn invalid_values_are_rejected_by_name() {
         let horizons = "horizons = [1, 7, 14, 28]";
-        let commodities = r#"["beras", "cabai_merah", "bawang_merah", "minyak_goreng"]"#;
+        let commodities = r#"[
+    "beras_kualitas_medium_i",
+    "cabai_merah_keriting",
+    "bawang_merah_ukuran_sedang",
+    "minyak_goreng_kemasan_bermerk_1",
+]"#;
+        let share = "min_province_share = 0.5";
         for (from, to, named) in [
             ("max_ffill_days", "max_fill_days", "max_fill_days"),
             (
@@ -149,18 +178,34 @@ mod tests {
             (horizons, "horizons = []", "horizons"),
             (horizons, "horizons = [7, 7]", "horizons"),
             (horizons, "horizons = [30]", "30"),
-            ("window = 15", "window = 14", "window"),
-            ("window = 15", "window = 1", "window"),
-            ("k = 5.0", "k = 0.0", "outlier.k"),
-            ("k = 5.0", "k = inf", "outlier.k"),
-            ("k = 5.0", "k = nan", "outlier.k"),
+            ("window = 15", "window = 0", "window"),
+            ("max_ratio = 4.0", "max_ratio = 1.0", "outlier.max_ratio"),
+            ("max_ratio = 4.0", "max_ratio = inf", "outlier.max_ratio"),
+            ("max_ratio = 4.0", "max_ratio = nan", "outlier.max_ratio"),
+            ("min_items = 10", "min_items = 0", "holiday.min_items"),
+            ("min_items = 10", "min_items = 22", "holiday.min_items"),
+            (
+                share,
+                "min_province_share = 0.0",
+                "holiday.min_province_share",
+            ),
+            (
+                share,
+                "min_province_share = 1.5",
+                "holiday.min_province_share",
+            ),
+            (
+                share,
+                "min_province_share = nan",
+                "holiday.min_province_share",
+            ),
             (commodities, "[]", "commodities"),
-            (commodities, r#"["beras", "beras"]"#, "commodities"),
             (
                 commodities,
-                r#"["cabai_merah_keriting"]"#,
-                "cabai_merah_keriting",
+                r#"["cabai_rawit_merah", "cabai_rawit_merah"]"#,
+                "commodities",
             ),
+            (commodities, r#"["cabai_merah"]"#, "cabai_merah"),
             (commodities, r#"["kopi"]"#, "kopi"),
         ] {
             let message = error_after_replacing(from, to);

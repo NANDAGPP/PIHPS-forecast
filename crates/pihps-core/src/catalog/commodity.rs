@@ -103,6 +103,24 @@ impl CommodityId {
         COMMODITIES.iter().map(Self)
     }
 
+    /// The items only, without the group rows, in PIHPS table order.
+    pub fn items() -> impl Iterator<Item = Self> {
+        Self::all().filter(|c| c.info().level == Level::Item)
+    }
+
+    /// The code PIHPS uses for an item, `com_1` to `com_21` in table order. Groups have
+    /// none, because PIHPS does not publish them through the same endpoint.
+    pub fn pihps_code(self) -> Option<String> {
+        let index = Self::items().position(|item| item == self)?;
+        Some(format!("com_{}", index + 1))
+    }
+
+    pub fn from_pihps_code(code: &str) -> Result<Self, CoreError> {
+        Self::items()
+            .find(|item| item.pihps_code().as_deref() == Some(code))
+            .ok_or_else(|| CoreError::UnknownItemCode(code.to_owned()))
+    }
+
     pub fn as_str(self) -> &'static str {
         self.0.id
     }
@@ -210,6 +228,37 @@ mod tests {
         for id in CommodityId::all() {
             assert_eq!(id.as_str().parse::<CommodityId>().unwrap(), id);
             assert_eq!(id.info().pihps_name.parse::<CommodityId>().unwrap(), id);
+        }
+    }
+
+    #[test]
+    fn item_codes_follow_the_pihps_table() {
+        for (code, id) in [
+            ("com_1", "beras_kualitas_bawah_i"),
+            ("com_14", "cabai_merah_keriting"),
+            ("com_21", "gula_pasir_lokal"),
+        ] {
+            let item = CommodityId::from_pihps_code(code).unwrap();
+            assert_eq!(item.as_str(), id);
+            assert_eq!(item.pihps_code().as_deref(), Some(code));
+        }
+        for unknown in ["com_0", "com_22", "com_01", "14"] {
+            assert!(
+                matches!(
+                    CommodityId::from_pihps_code(unknown),
+                    Err(CoreError::UnknownItemCode(code)) if code == unknown
+                ),
+                "{unknown}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_items_have_a_code() {
+        assert_eq!(CommodityId::items().count(), 21);
+        for commodity in CommodityId::all() {
+            let is_item = commodity.info().level == Level::Item;
+            assert_eq!(commodity.pihps_code().is_some(), is_item, "{commodity}");
         }
     }
 
