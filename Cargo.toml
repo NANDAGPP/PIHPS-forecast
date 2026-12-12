@@ -11,6 +11,7 @@ publish = false
 chrono = { version = "0.4.46", features = ["serde"] }
 flate2 = "1.1.11"
 pihps-core = { path = "crates/pihps-core" }
+polars = { version = "0.55.2", default-features = false, features = ["dtype-date", "parquet"] }
 proptest = "1.12.0"
 rand = "0.10.5"
 rand_chacha = "0.10.0"

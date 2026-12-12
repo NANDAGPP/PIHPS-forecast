@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 
 use chrono::NaiveDate;
-use pihps_core::SeriesKey;
+use pihps_core::{CommodityId, SeriesKey};
+use polars::error::PolarsError;
 
 /// Every problem with a raw file names that file, so it can be found among thousands.
 #[derive(Debug, thiserror::Error)]
@@ -49,4 +50,22 @@ pub enum IngestError {
 
     #[error("no prices found in {}; run scripts/fetch_data.sh", .0.display())]
     NoData(PathBuf),
+
+    #[error("the snapshot has no prices for {0}, which is in data.commodities")]
+    MissingCommodity(CommodityId),
+
+    #[error(
+        "the snapshot has {found} items, but detecting holidays needs at least {needed} \
+         (holiday.min_items)"
+    )]
+    TooFewItems { found: usize, needed: usize },
+
+    #[error("cannot build the price table: {0}")]
+    Table(#[from] PolarsError),
+
+    #[error("cannot write {}: {source}", path.display())]
+    Write {
+        path: PathBuf,
+        source: std::io::Error,
+    },
 }

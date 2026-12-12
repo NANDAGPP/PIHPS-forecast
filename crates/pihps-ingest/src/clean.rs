@@ -25,6 +25,18 @@ pub enum Status {
     Missing,
 }
 
+impl Status {
+    /// The name used in the processed data.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Observed => "observed",
+            Self::CarriedForward => "carried_forward",
+            Self::Outlier => "outlier",
+            Self::Missing => "missing",
+        }
+    }
+}
+
 /// One calendar day of a series.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Day {
