@@ -30,6 +30,17 @@ The hand-made download covers the national average only, so the province prices 
 - **[Indonesia PIHPS Food Commodity Prices](https://www.kaggle.com/datasets/muhyusuf1112/indonesia-commodity-price-based-piphs-source) (Kaggle).** Gaps were filled before publication, without saying how. During the Lebaran closure of 2022 more than 90% of its prices are interpolated values such as `44963.10124566654`. Scoring a model on them would mean scoring it on invented prices.
 - **[pohonmaple/pihps-harga-pangan-harian](https://huggingface.co/datasets/pohonmaple/pihps-harga-pangan-harian) (Hugging Face).** Covers four days.
 
+## Daily updates
+
+Checked on 25 December 2026:
+
+| Question | Finding |
+|---|---|
+| Is the source still updated? | Yes. The snapshot repository collects PIHPS on weekdays; its newest commit is from 24 December 2026. |
+| May the data be collected automatically? | Not confirmed. That repository states no licence. No terms of use for PIHPS data were found, and `bi.go.id/hargapangan` has no `robots.txt`. The absence of a prohibition is not permission. |
+
+There is therefore no scheduled workflow. With permission from Bank Indonesia, or a source with a clear licence, a daily run needs three steps: download, `pihps ingest`, `pihps predict`. The download also needs its own checks, because the checksum in `scripts/fetch_data.sh` only fits the pinned commit.
+
 ## Known problems in PIHPS itself
 
 1. **Prices are repeated on holidays.** Until 2022 a holiday has no price. Since 2023 most provinces show the previous price again: on 81 dates from 2023 to 2026, at least 20 of 34 provinces had every item unchanged. These look like reports but are not. See `docs/design.md` §6 for how they are detected.

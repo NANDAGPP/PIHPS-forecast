@@ -26,7 +26,7 @@ The aim is a forecasting system whose numbers can be trusted, which means:
 - Drift detection, automatic retraining and an experiment tracker; see §11.
 - Deep learning, exogenous data (weather, fuel price, exchange rate), real-time ingestion.
 - Authentication, multi-tenancy, horizontal scaling of the API.
-- A frontend.
+- An interactive frontend beyond one demo page (§12).
 
 **Anti-goals.** Any of these would make the project a failure even if it runs:
 
@@ -236,6 +236,16 @@ impl Model {
 
 `pihps train` takes, for each commodity and horizon, the model with the smallest MAE in the last backtest, and fits it on all data with the same code as the backtest. Where nothing beat naive, naive is served. It refuses to run if the backtest used other data.
 
+### Prediction log
+
+A backtest can be improved with hindsight; a forecast written down in advance cannot. `pihps predict` therefore writes `predictions/<last_price_date>.json` with the UTC day it ran. Three rules keep the log honest:
+
+- A forecast is only logged if its target date is after that day.
+- An existing file is never changed, so forecasts cannot be replaced once the price is known.
+- The naive forecast of the comparison is the last price stored with the forecast, not a price read later, which PIHPS may have revised.
+
+The errors are not stored. They are computed from the log and the processed prices whenever they are shown.
+
 ## 11. Later work
 
 - **Drift detection**: PSI per feature, and interval coverage and error on the newest outcomes.
@@ -273,6 +283,7 @@ impl Model {
 - Every error is JSON: `{"error": "..."}`.
 - `GET /health` returns the status, the number of forecasts and the last price date.
 - `GET /metadata` returns the available commodities, provinces and horizons.
+- `GET /` returns the demo page, and `GET /data/...` the files it loads. All of them are made at startup by `Site::build`. `pihps export` writes the same files to a folder, so the page works without the service. A server-rendered page was rejected: it would need a host that runs all day for content that changes at most once a day.
 - All forecasts (one per series and horizon) are computed at startup and looked up per request. Prices only change when new data is ingested, and then the service is restarted.
 - Logging uses `tracing`, one line per request. The service finishes open requests on SIGTERM.
 - Tests run in-process with `tower::ServiceExt::oneshot`. One of them checks that the served number equals what the evaluation code predicts for the same origin.
@@ -284,7 +295,10 @@ pihps ingest                        raw snapshot to processed prices
 pihps backtest                      evaluate every model, write reports/latest
 pihps report [--readme README.md]   write the report again from metrics.json
 pihps train                         fit the best models on all data
-pihps serve  [--address <ip:port>]  answer requests over HTTP
+pihps predict                       add forecasts from the newest prices to the log
+pihps score                         compare logged forecasts with later prices
+pihps export <dir>                  write the demo page and its data to a folder
+pihps serve  [--address <ip:port>]  answer requests over HTTP, show the demo page
 ```
 
 Every command takes `--config`, by default `configs/default.toml`, which holds all settings: commodities, horizons, walk-forward parameters, model hyperparameters and interval levels.
@@ -317,9 +331,9 @@ Every command takes `--config`, by default `configs/default.toml`, which holds a
 
 - **Dockerfile:** a multi-stage build. Cache mounts keep compiled dependencies between builds. The runtime image is `debian:bookworm-slim`, runs as a non-root user, and contains only the `pihps` binary and the configuration.
 - **docker-compose.yml** defines two services:
-  - `api`: mounts `./artifacts` and `./data/processed` read-only and listens on port 8080.
-  - `pihps`: under the `jobs` profile, for `ingest`, `backtest`, `report` and `train`.
-- **GitHub Actions:** `ci.yml` (fmt, clippy, test), plus a Docker build on `main` (build only, no push).
+  - `api`: mounts `./artifacts`, `./data/processed`, `./reports` and `./predictions` read-only and listens on port 8080.
+  - `pihps`: under the `jobs` profile, for `ingest`, `backtest`, `report`, `train`, `predict` and `score`.
+- **GitHub Actions:** `ci.yml` (fmt, clippy, test), plus a Docker build on `main` (build only, no push). `pages.yml` trains the models from the pinned snapshot and publishes the demo page; it is started by hand.
 
 ## 16. Repository layout
 

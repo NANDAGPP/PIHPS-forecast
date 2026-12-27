@@ -55,7 +55,8 @@ How to read this:
 - **Served models are chosen with the same backtest** that is reported here.
 - **Some intervals are too narrow.** The worst case is gradient boosting on rice at 28 days, where the 80% interval covers 73%.
 - **Only past prices and the calendar are used.** Weather, harvests, fuel prices and policy changes are not.
-- **The data is a fixed snapshot** that ends on 11 December 2026. There is no live update, drift detection or automatic retraining.
+- **The data is a fixed snapshot** that ends on 11 December 2026. There is no daily update, because permission to collect the prices automatically has not been confirmed (see [docs/data.md](docs/data.md#daily-updates)). There is no drift detection or automatic retraining either.
+- **No forecast has been checked against a later price yet.** The errors above come from the backtest. The first logged forecasts are for 8 January 2027.
 
 ## Data
 
@@ -96,7 +97,7 @@ flowchart LR
 | [`pihps-features`](crates/pihps-features) | 53 features and the target for each horizon |
 | [`pihps-models`](crates/pihps-models) | Naive, seasonal naive, ridge regression, gradient boosting |
 | [`pihps-eval`](crates/pihps-eval) | Backtest, metrics, significance test, prediction intervals |
-| [`pihps-api`](crates/pihps-api) | HTTP service |
+| [`pihps-api`](crates/pihps-api) | HTTP service and demo page |
 | [`pihps-cli`](crates/pihps-cli) | The `pihps` command |
 
 Built with [Polars](https://pola.rs), [smartcore](https://github.com/smartcorelib/smartcore), [forust](https://github.com/jinlow/forust) and [axum](https://github.com/tokio-rs/axum). Design decisions and their alternatives are in [docs/design.md](docs/design.md).
@@ -128,7 +129,28 @@ target/release/pihps train
 target/release/pihps serve
 ```
 
-Once the models are trained, `docker compose up` runs the same service in a container.
+The demo page is then at <http://localhost:8080>. Once the models are trained, `docker compose up` runs the same service in a container.
+
+## Demo page
+
+The page shows one commodity, province and horizon at a time: the price history, the forecast with its 80% and 95% intervals, the date of the last price, and the errors of the served model and of the naive forecast. It says so when the served forecast is the naive one.
+
+Forecasts only change when new prices arrive, so the page needs no server. This writes it to a folder that any static host can serve:
+
+```sh
+target/release/pihps export site
+```
+
+The workflow [`pages.yml`](.github/workflows/pages.yml) does the same and publishes the result on GitHub Pages. It only runs when started by hand.
+
+## Prediction log
+
+```sh
+target/release/pihps predict   # log forecasts from the newest prices
+target/release/pihps score     # compare logged forecasts with the prices published since
+```
+
+`predict` writes one file per price date to [`predictions/`](predictions), with the day on which the forecasts were made. It skips target dates that are not in the future, and it never changes an existing file. `score` compares a forecast only if PIHPS published a genuine price on the target date, as in the backtest. The demo page shows the same comparison.
 
 ## API
 
@@ -137,6 +159,7 @@ Once the models are trained, `docker compose up` runs the same service in a cont
 | `GET /forecast?commodity=&province=&horizon=` | A forecast with 80% and 95% prediction intervals |
 | `GET /metadata` | Available commodities, provinces and horizons |
 | `GET /health` | Service status and the date of the newest price |
+| `GET /` | The demo page |
 
 ```sh
 curl "localhost:8080/forecast?commodity=cabai_merah_keriting&province=jawa_barat&horizon=7"
@@ -164,6 +187,6 @@ Prices are in IDR. `shrinkage_factor` is the share of the model's predicted chan
 
 ## Data credit and licence
 
-All price data belongs to Bank Indonesia. This project is not affiliated with Bank Indonesia and does not redistribute the data. The snapshot comes from [BiooDev-bot/DetektifPangan](https://github.com/BiooDev-bot/DetektifPangan).
+All price data belongs to Bank Indonesia. This project is not affiliated with Bank Indonesia and does not redistribute the dataset. The demo page shows the last 180 days of the four modelled commodities, and the prediction log holds the last price behind each forecast. The snapshot comes from [BiooDev-bot/DetektifPangan](https://github.com/BiooDev-bot/DetektifPangan).
 
 The code is released under the [MIT licence](LICENSE).
