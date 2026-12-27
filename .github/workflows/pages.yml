@@ -1,0 +1,42 @@
+# Publishes the demo page on GitHub Pages. Runs only when started by hand (Actions tab), and
+# needs Settings > Pages > Source set to "GitHub Actions" once.
+name: Demo page
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release --locked
+      # The prices are not in this repository. This gets the pinned snapshot and checks it.
+      - name: Get the prices
+        run: scripts/fetch_data.sh
+      - name: Train
+        run: |
+          target/release/pihps ingest
+          target/release/pihps train
+      - name: Make the page
+        run: target/release/pihps export site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

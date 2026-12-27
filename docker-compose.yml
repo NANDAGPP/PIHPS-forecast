@@ -8,13 +8,15 @@ services:
     volumes:
       - ./data/processed:/app/data/processed:ro
       - ./artifacts:/app/artifacts:ro
+      - ./reports:/app/reports:ro
+      - ./predictions:/app/predictions:ro
     healthcheck:
       # The image has no HTTP client, but bash can tell whether the port answers.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
       interval: 10s
       start_period: 30s
 
-  # docker compose run --rm pihps ingest (or backtest, report, train)
+  # docker compose run --rm pihps ingest (or backtest, report, train, predict, score)
   pihps:
     build: .
     image: pihps
@@ -24,3 +26,4 @@ services:
       - ./data:/app/data
       - ./artifacts:/app/artifacts
       - ./reports:/app/reports
+      - ./predictions:/app/predictions
