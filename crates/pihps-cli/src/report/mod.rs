@@ -11,7 +11,6 @@ use std::io::Write;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use pihps_core::CommodityId;
 use pihps_core::config::EvaluationConfig;
 use pihps_core::files::replace_atomically;
 use pihps_eval::Evaluation;
@@ -87,19 +86,9 @@ fn replace_section(text: &str, section: &str) -> Option<String> {
 }
 
 /// Better than naive, and not by luck.
-fn is_significant_win(model: &ModelEvaluation) -> bool {
+pub fn is_significant_win(model: &ModelEvaluation) -> bool {
     model.skill.is_some_and(|skill| skill > 0.0)
         && model.p_value.is_some_and(|p| p < SIGNIFICANCE_LEVEL)
-}
-
-fn english_name(commodity: CommodityId) -> &'static str {
-    match commodity.as_str() {
-        "beras_kualitas_medium_i" => "Rice (medium I)",
-        "cabai_merah_keriting" => "Curly red chili",
-        "bawang_merah_ukuran_sedang" => "Shallot",
-        "minyak_goreng_kemasan_bermerk_1" => "Cooking oil (branded 1)",
-        _ => commodity.info().pihps_name,
-    }
 }
 
 /// `0.0534` → `+5.3%`

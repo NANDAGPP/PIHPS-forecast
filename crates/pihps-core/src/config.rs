@@ -92,6 +92,8 @@ pub struct EvaluationConfig {
 pub struct OutputConfig {
     pub reports_dir: PathBuf,
     pub artifacts_path: PathBuf,
+    /// One file per day on which forecasts were logged.
+    pub predictions_dir: PathBuf,
 }
 
 impl Config {

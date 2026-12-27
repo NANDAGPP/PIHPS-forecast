@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use axum::extract::rejection::QueryRejection;
-use axum::extract::{Query, State};
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
+use axum::extract::{Path, Query, State};
+use axum::http::{StatusCode, header};
+use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use chrono::{NaiveDate, Utc};
@@ -15,11 +15,19 @@ use serde::{Deserialize, Serialize};
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
-use crate::forecasts::{Forecast, ForecastTable, LookupError};
+use crate::forecasts::{Forecast, LookupError};
+use crate::site::PAGE_FILE;
+use crate::{ForecastTable, Site};
 
-type Table = State<Arc<ForecastTable>>;
+/// Everything the service answers with.
+pub struct Service {
+    pub table: ForecastTable,
+    pub site: Site,
+}
 
-pub fn router(table: Arc<ForecastTable>) -> Router {
+type Shared = State<Arc<Service>>;
+
+pub fn router(service: Arc<Service>) -> Router {
     // One line per request: what was asked, the status and how long it took.
     let log_requests = TraceLayer::new_for_http()
         .make_span_with(DefaultMakeSpan::new().level(Level::INFO))
@@ -27,12 +35,28 @@ pub fn router(table: Arc<ForecastTable>) -> Router {
         .on_eos(())
         .on_response(DefaultOnResponse::new().level(Level::INFO));
     Router::new()
+        .route("/", get(page))
+        .route("/data/{*path}", get(page_data))
         .route("/forecast", get(forecast))
         .route("/health", get(health))
         .route("/metadata", get(metadata))
         .fallback(unknown_path)
         .layer(log_requests)
-        .with_state(table)
+        .with_state(service)
+}
+
+async fn page(State(service): Shared) -> Result<Html<String>, ApiError> {
+    let page = service.site.get(PAGE_FILE).ok_or_else(not_found)?;
+    Ok(Html(page.to_owned()))
+}
+
+async fn page_data(
+    State(service): Shared,
+    Path(path): Path<String>,
+) -> Result<impl IntoResponse, ApiError> {
+    let file = service.site.get(&format!("data/{path}"));
+    let content = file.ok_or_else(not_found)?.to_owned();
+    Ok(([(header::CONTENT_TYPE, "application/json")], content))
 }
 
 #[derive(Deserialize)]
@@ -51,14 +75,14 @@ struct ForecastResponse {
 }
 
 async fn forecast(
-    State(table): Table,
+    State(service): Shared,
     query: Result<Query<ForecastQuery>, QueryRejection>,
 ) -> Result<Json<ForecastResponse>, ApiError> {
     let Query(query) = query?;
     let commodity: CommodityId = query.commodity.parse()?;
     let province: ProvinceId = query.province.parse()?;
     let horizon = Horizon::try_from(query.horizon)?;
-    let forecast = table.get(commodity, province, horizon)?.clone();
+    let forecast = service.table.get(commodity, province, horizon)?.clone();
     Ok(Json(ForecastResponse {
         data_staleness_days: staleness_days(forecast.origin_date),
         forecast,
@@ -73,7 +97,8 @@ struct Health {
     data_staleness_days: i64,
 }
 
-async fn health(State(table): Table) -> Json<Health> {
+async fn health(State(service): Shared) -> Json<Health> {
+    let table = &service.table;
     Json(Health {
         status: "ok",
         forecasts: table.len(),
@@ -89,18 +114,22 @@ struct Metadata {
     horizons: [Horizon; 4],
 }
 
-async fn metadata(State(table): Table) -> Json<Metadata> {
+async fn metadata(State(service): Shared) -> Json<Metadata> {
     Json(Metadata {
-        commodities: table.commodities(),
+        commodities: service.table.commodities(),
         provinces: ProvinceId::all().collect(),
         horizons: Horizon::all(),
     })
 }
 
 async fn unknown_path() -> ApiError {
+    not_found()
+}
+
+fn not_found() -> ApiError {
     ApiError {
         status: StatusCode::NOT_FOUND,
-        message: "unknown path; try /forecast, /health or /metadata".to_owned(),
+        message: "unknown path; try /, /forecast, /health or /metadata".to_owned(),
     }
 }
 

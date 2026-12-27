@@ -8,7 +8,8 @@ use std::sync::{Arc, LazyLock};
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use chrono::NaiveDate;
-use pihps_api::{ForecastTable, router};
+use pihps_api::site::HISTORY_DAYS;
+use pihps_api::{ForecastTable, ObservedPrices, Service, Site, router};
 use pihps_core::synthetic::fixtures::fixture_spec;
 use pihps_core::synthetic::prices::generate_daily;
 use pihps_core::{CommodityId, Config, Horizon};
@@ -77,20 +78,29 @@ fn artifact() -> Artifact {
     }
 }
 
-static TABLE: LazyLock<Arc<ForecastTable>> = LazyLock::new(|| {
+static SERVICE: LazyLock<Arc<Service>> = LazyLock::new(|| {
     let artifacts = Artifacts {
         data_sha256: String::new(),
         models: vec![artifact()],
     };
-    Arc::new(ForecastTable::build(&PRICES, &artifacts, MAX_AGE_DAYS).unwrap())
+    let table = ForecastTable::build(&PRICES, &artifacts, MAX_AGE_DAYS).unwrap();
+    let first_day = table.last_price_date() - HISTORY_DAYS;
+    let observed = ObservedPrices::since(&PRICES, first_day).unwrap();
+    let site = Site::build(&table, &observed, &[]).unwrap();
+    Arc::new(Service { table, site })
 });
 
-async fn get(uri: &str) -> (StatusCode, Value) {
+async fn get_text(uri: &str) -> (StatusCode, String) {
     let request = Request::get(uri).body(Body::empty()).unwrap();
-    let response = router(TABLE.clone()).oneshot(request).await.unwrap();
+    let response = router(SERVICE.clone()).oneshot(request).await.unwrap();
     let status = response.status();
     let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
-    (status, serde_json::from_slice(&body).unwrap())
+    (status, String::from_utf8(body.to_vec()).unwrap())
+}
+
+async fn get(uri: &str) -> (StatusCode, Value) {
+    let (status, body) = get_text(uri).await;
+    (status, serde_json::from_str(&body).unwrap())
 }
 
 // Polars refuses to run inside a single-threaded runtime.
@@ -199,6 +209,38 @@ async fn health_and_metadata_describe_the_service() {
     assert_eq!(metadata["commodities"], json!([CHILI]));
     assert_eq!(metadata["provinces"].as_array().unwrap().len(), 34);
     assert_eq!(metadata["horizons"], json!([1, 7, 14, 28]));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn page_gets_the_same_forecast_as_the_api() {
+    let (status, page) = get_text("/").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(page.starts_with("<!doctype html>"));
+
+    let (_, index) = get("/data/index.json").await;
+    assert_eq!(index["last_price_date"], LAST_DAY);
+    assert_eq!(index["horizons"], json!([7]));
+    assert_eq!(index["commodities"][0]["name"], "Curly red chili");
+
+    let (status, series) = get("/data/cabai_merah_keriting/jawa_barat.json").await;
+    assert_eq!(status, StatusCode::OK);
+    let history = series["history"].as_array().unwrap();
+    assert_eq!(history.last().unwrap()[0], LAST_DAY);
+    assert!(history[0][0].as_str().unwrap() >= "2023-01-01", "180 days");
+
+    let (_, mut forecast) =
+        get("/forecast?commodity=cabai_merah_keriting&province=jawa_barat&horizon=7").await;
+    forecast
+        .as_object_mut()
+        .unwrap()
+        .remove("data_staleness_days");
+    assert_eq!(series["forecasts"], json!([forecast]));
+
+    // No recent price, so no file; and nothing outside the site can be read.
+    for path in ["cabai_merah_keriting/lampung.json", "../index.html", "x"] {
+        let (status, _) = get(&format!("/data/{path}")).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+    }
 }
 
 #[test]

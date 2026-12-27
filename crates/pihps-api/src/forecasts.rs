@@ -9,7 +9,7 @@ use pihps_models::artifact::{Artifact, Artifacts};
 use pihps_models::{FeatureMatrix, ModelError, ModelKind};
 use polars::error::PolarsError;
 use polars::prelude::{BooleanChunked, DataFrame};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Why the service cannot start.
 #[derive(Debug, thiserror::Error)]
@@ -28,6 +28,9 @@ pub enum StartupError {
 
     #[error(transparent)]
     Polars(#[from] PolarsError),
+
+    #[error(transparent)]
+    Json(#[from] serde_json::Error),
 }
 
 /// Why a valid request has no forecast.
@@ -49,21 +52,22 @@ pub enum LookupError {
 }
 
 /// Prices are in IDR per unit, rounded to whole rupiah.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Forecast {
     pub commodity: CommodityId,
     pub province: ProvinceId,
     /// The day of the newest price.
     pub origin_date: NaiveDate,
     pub last_price: f64,
-    pub horizon_days: u16,
+    #[serde(rename = "horizon_days")]
+    pub horizon: Horizon,
     pub target_date: NaiveDate,
     pub forecast: f64,
     pub intervals: Vec<Interval>,
     pub model: ServedModel,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Interval {
     /// The share of outcomes the interval should contain.
     pub level: f64,
@@ -71,12 +75,12 @@ pub struct Interval {
     pub upper: f64,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ServedModel {
     pub name: ModelKind,
     /// How far a learned model is trusted: 0 gives the last price, 1 the model's own
     /// forecast. Absent for the baselines, which have nothing to shrink.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shrinkage_factor: Option<f64>,
     pub trained_until: NaiveDate,
 }
@@ -143,6 +147,11 @@ impl ForecastTable {
             })
     }
 
+    /// By commodity, province and horizon.
+    pub fn iter(&self) -> impl Iterator<Item = &Forecast> {
+        self.forecasts.values()
+    }
+
     /// The commodities that have a model.
     pub fn commodities(&self) -> BTreeSet<CommodityId> {
         self.models
@@ -202,7 +211,7 @@ fn newest_forecasts(
             province: province.parse()?,
             origin_date,
             last_price,
-            horizon_days: artifact.horizon.days(),
+            horizon: artifact.horizon,
             target_date: origin_date + Days::new(artifact.horizon.days().into()),
             forecast: price_after(change),
             intervals: artifact

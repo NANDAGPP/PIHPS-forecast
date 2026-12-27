@@ -5,17 +5,17 @@ use std::sync::Arc;
 
 use tokio::net::TcpListener;
 
-use crate::{ForecastTable, router};
+use crate::{Service, router};
 
 /// Answers requests until Ctrl-C or SIGTERM, then finishes the open ones.
-pub async fn serve(address: &str, table: ForecastTable) -> io::Result<()> {
+pub async fn serve(address: &str, service: Service) -> io::Result<()> {
     let listener = TcpListener::bind(address).await?;
     tracing::info!(
         address = %listener.local_addr()?,
-        forecasts = table.len(),
+        forecasts = service.table.len(),
         "serving"
     );
-    axum::serve(listener, router(Arc::new(table)))
+    axum::serve(listener, router(Arc::new(service)))
         .with_graceful_shutdown(stop_requested())
         .await
 }

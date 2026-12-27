@@ -128,6 +128,18 @@ impl CommodityId {
     pub fn info(self) -> &'static CommodityInfo {
         self.0
     }
+
+    /// For the report and the demo page. Only the modelled items have a translation; the
+    /// others keep the name PIHPS prints.
+    pub fn english_name(self) -> &'static str {
+        match self.as_str() {
+            "beras_kualitas_medium_i" => "Rice (medium I)",
+            "cabai_merah_keriting" => "Curly red chili",
+            "bawang_merah_ukuran_sedang" => "Shallot",
+            "minyak_goreng_kemasan_bermerk_1" => "Cooking oil (branded 1)",
+            _ => self.0.pihps_name,
+        }
+    }
 }
 
 impl FromStr for CommodityId {

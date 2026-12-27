@@ -17,6 +17,7 @@ pihps-eval.workspace = true
 pihps-ingest.workspace = true
 pihps-models.workspace = true
 anyhow.workspace = true
+chrono.workspace = true
 clap.workspace = true
 polars.workspace = true
 serde.workspace = true

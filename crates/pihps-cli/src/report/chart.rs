@@ -5,7 +5,7 @@ use std::fmt::Write;
 use pihps_eval::Evaluation;
 use pihps_models::ModelKind;
 
-use super::{english_name, is_significant_win, percent_change};
+use super::{is_significant_win, percent_change};
 
 const PANEL_WIDTH: f64 = 210.0;
 const PANEL_GAP: f64 = 16.0;
@@ -141,7 +141,7 @@ fn draw_grid(svg: &mut String, scale: &Scale, width: f64) {
 
 fn draw_panel(svg: &mut String, scale: &Scale, left: f64, evaluations: &[Evaluation]) {
     let middle = left + PANEL_WIDTH / 2.0;
-    let name = english_name(evaluations[0].commodity);
+    let name = evaluations[0].commodity.english_name();
     text(svg, (middle, TOP - 8.0), "middle", TEXT, name);
 
     let slot = PANEL_WIDTH / evaluations.len() as f64;

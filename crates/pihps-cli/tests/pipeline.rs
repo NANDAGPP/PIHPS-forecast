@@ -18,6 +18,10 @@ fn write_config(dir: &Path) {
         ("data/processed/prices.parquet", in_dir("prices.parquet")),
         ("reports/latest", in_dir("reports")),
         ("artifacts/models.json", in_dir("models.json")),
+        (
+            "predictions_dir = \"predictions\"",
+            format!("predictions_dir = \"{}\"", in_dir("predictions")),
+        ),
         ("min_items = 10", "min_items = 4".to_owned()),
         (
             "initial_train_days = 730",
@@ -79,4 +83,16 @@ fn raw_files_become_a_report_and_trained_models() {
 
     run(dir, &["train"]);
     assert!(dir.join("models.json").exists());
+
+    run(dir, &["export", "site"]);
+    let index = fs::read_to_string(dir.join("site/data/index.json")).unwrap();
+    assert!(index.contains("\"naive_mae\""), "{index}");
+    assert!(dir.join("site/index.html").exists());
+
+    // The fixtures end in 2023, so nothing can be predicted before it happens.
+    let too_late = pihps(dir, &["predict"]);
+    let reason = String::from_utf8_lossy(&too_late.stderr);
+    assert!(reason.contains("every target date has passed"), "{reason}");
+    assert!(!dir.join("predictions").exists());
+    run(dir, &["score"]);
 }

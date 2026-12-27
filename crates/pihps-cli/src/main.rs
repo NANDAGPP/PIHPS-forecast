@@ -1,6 +1,7 @@
 //! The `pihps` command.
 
 mod commands;
+mod predictions;
 mod report;
 
 use std::path::{Path, PathBuf};
@@ -35,7 +36,13 @@ enum Command {
     },
     /// Train the best model of the last backtest for each commodity and horizon.
     Train,
-    /// Answer forecast requests over HTTP.
+    /// Add forecasts from the newest prices to the log.
+    Predict,
+    /// Compare the logged forecasts with the prices published since.
+    Score,
+    /// Write the demo page and its data to a folder, for any static web host.
+    Export { dir: PathBuf },
+    /// Answer forecast requests over HTTP, and show the demo page.
     Serve {
         #[arg(long, default_value = "127.0.0.1:8080")]
         address: String,
@@ -50,6 +57,9 @@ fn main() -> Result<()> {
         Command::Backtest => commands::backtest(&config),
         Command::Report { readme } => commands::report(&config, readme.as_deref()),
         Command::Train => commands::train(&config),
+        Command::Predict => commands::predict(&config),
+        Command::Score => commands::score(&config),
+        Command::Export { dir } => commands::export(&config, &dir),
         Command::Serve { address } => commands::serve(&config, &address),
     }
 }

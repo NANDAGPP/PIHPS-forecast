@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIHPS Forecast: Indonesian food prices, 1 to 28 days ahead</title>
+<meta name="description" content="Forecasts of rice, chili, shallot and cooking oil prices in 34 Indonesian provinces, with prediction intervals and measured errors.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f6f6f4; --surface: #fff; --text: #191919; --muted: #5f5f5f; --line: #dededb;
+    --history: #257de0; --forecast: #f47230; --notice: #fdf0e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #111; --surface: #191919; --text: #efefef; --muted: #a3a3a3; --line: #363636;
+      --history: #338ced; --forecast: #e76624; --notice: #2b1f18;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main, footer { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  main { padding-top: 40px; }
+  h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.2; }
+  h2 { margin: 0 0 8px; font-size: 1.125rem; }
+  p { margin: 0 0 12px; }
+  a { color: inherit; }
+  .muted { color: var(--muted); }
+  form { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+  label { display: grid; gap: 4px; flex: 1 1 200px; font-size: .875rem; color: var(--muted); }
+  select {
+    width: 100%; min-height: 44px; padding: 0 12px; font: inherit; font-size: 1rem;
+    color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  }
+  :focus-visible { outline: 2px solid var(--history); outline-offset: 2px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .price { margin: 0; font-size: 2.25rem; line-height: 1.15; font-weight: 650; }
+  .notice { background: var(--notice); border-radius: 8px; padding: 10px 14px; }
+  #chart { position: relative; margin: 16px 0 12px; }
+  #chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  #chart text { fill: var(--muted); font-size: 12px; }
+  #tip {
+    position: absolute; top: 0; padding: 6px 10px; pointer-events: none; white-space: nowrap;
+    font-size: .8125rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  }
+  #tip strong { display: block; font-size: .9375rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px 8px 0; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th:last-child, td:last-child { padding-right: 0; }
+  thead th { font-size: .8125rem; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; min-height: 32px; }
+  details .scroll { max-height: 320px; overflow-y: auto; }
+  footer { padding-bottom: 40px; font-size: .875rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Indonesian food price forecast</h1>
+  <p class="muted">Daily prices per province, 1 to 28 days ahead.</p>
+
+  <form id="choice">
+    <label>Commodity <select name="commodity"></select></label>
+    <label>Province <select name="province"></select></label>
+    <label>Days ahead <select name="horizon"></select></label>
+  </form>
+
+  <section id="forecast" aria-live="polite"><p class="muted">Loading…</p></section>
+
+  <section>
+    <h2>Last 180 days and the forecast</h2>
+    <div id="chart"></div>
+    <ul class="legend">
+      <li><i style="height:2px;background:var(--history)"></i>Published price</li>
+      <li><i style="height:10px;width:10px;border-radius:50%;background:var(--forecast)"></i>Forecast</li>
+      <li><i style="height:10px;background:var(--forecast);opacity:.55"></i>80% interval</li>
+      <li><i style="height:10px;background:var(--forecast);opacity:.22"></i>95% interval</li>
+    </ul>
+    <details>
+      <summary>Show the prices as a table</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Published prices">
+        <table><thead><tr><th scope="col">Date</th><th scope="col">Price</th></tr></thead><tbody id="prices"></tbody></table>
+      </div>
+    </details>
+  </section>
+
+  <section id="accuracy"></section>
+</main>
+<footer class="muted">
+  <p>Prices: <a href="https://www.bi.go.id/hargapangan">PIHPS Nasional, Bank Indonesia</a>, traditional markets.
+  This project is not affiliated with Bank Indonesia, and its forecasts are not advice.</p>
+  <p><a href="https://github.com/NANDAGPP/PIHPS-forecast">Code, method and all results</a></p>
+</footer>
+
+<script>
+"use strict";
+const form = document.getElementById("choice");
+const rupiah = (value) => "Rp\u00a0" + Math.round(value).toLocaleString("en-US");
+const toDate = (day) => new Date(day + "T00:00:00Z");
+const DAY = 86400000;
+const longDate = (day) => toDate(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const count = (n) => n.toLocaleString("en-US");
+const MODELS = { naive: "naive", seasonal_naive: "seasonal naive", ridge: "ridge regression", gbm: "gradient boosting" };
+
+/** An element with attributes and children. Text is never parsed as HTML. */
+function make(name, attributes, ...children) {
+  const svg = ["svg", "g", "line", "path", "rect", "circle", "text"].includes(name);
+  const node = svg ? document.createElementNS("http://www.w3.org/2000/svg", name) : document.createElement(name);
+  for (const [key, value] of Object.entries(attributes || {})) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
+}
+
+async function load(path) {
+  const response = await fetch("data/" + path);
+  if (!response.ok) throw new Error(path + ": " + response.status);
+  return response.json();
+}
+
+function showForecast(forecast, index) {
+  const change = forecast.forecast / forecast.last_price - 1;
+  const age = Math.floor((Date.now() - toDate(forecast.origin_date)) / DAY);
+  const rounded = Math.abs(change) < 0.0005 ? "The same as" : Math.abs(change * 100).toFixed(1) + "% " + (change > 0 ? "above" : "below");
+  const nodes = [
+    make("p", { class: "muted", style: "margin:0" }, "Expected on " + longDate(forecast.target_date)),
+    make("p", { class: "price" }, rupiah(forecast.forecast)),
+    make("p", { class: "muted" }, rounded + " the last price, " + rupiah(forecast.last_price)),
+  ];
+  if (forecast.model.name === "naive") {
+    nodes.push(make("p", { class: "notice" },
+      "This is the naive forecast: the price stays the same. For this commodity and horizon, no trained model had a smaller error in the backtest."));
+  }
+  const rows = forecast.intervals.map((interval) => make("tr", null,
+    make("th", { scope: "row" }, Math.round(interval.level * 100) + "% interval"),
+    make("td", null, rupiah(interval.lower) + " to " + rupiah(interval.upper))));
+  rows.push(
+    make("tr", null, make("th", { scope: "row" }, "Model"), make("td", null, MODELS[forecast.model.name])),
+    make("tr", null, make("th", { scope: "row" }, "Last price published"),
+      make("td", null, longDate(forecast.origin_date) + " (" + (age === 1 ? "1 day" : age + " days") + " ago)")));
+  nodes.push(make("table", null, make("tbody", null, ...rows)));
+  if (toDate(forecast.target_date) <= Date.now()) {
+    nodes.push(make("p", { class: "muted", style: "margin:12px 0 0" },
+      "The date of this forecast has passed, because the data has not been updated since."));
+  }
+  document.getElementById("forecast").replaceChildren(...nodes);
+}
+
+function drawChart(series, forecast) {
+  const box = document.getElementById("chart");
+  // Drawn at its real width, so that text keeps its size on a phone.
+  const width = Math.max(box.clientWidth, 280), height = 300;
+  const left = 58, right = 16, top = 12, bottom = 28;
+  const end = toDate(forecast.target_date).getTime();
+  const start = toDate(series.history[0][0]).getTime();
+  const values = series.history.map((point) => point[1])
+    .concat(forecast.intervals.flatMap((interval) => [interval.lower, interval.upper]), forecast.forecast);
+  let low = Math.min(...values), high = Math.max(...values);
+  const pad = Math.max((high - low) * 0.08, high * 0.01);
+  low -= pad; high += pad;
+  const x = (time) => left + (time - start) / (end - start) * (width - left - right - 8);
+  const y = (value) => top + (high - value) / (high - low) * (height - top - bottom);
+
+  const svg = make("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", tabindex: "0",
+    "aria-label": `Price from ${rupiah(series.history[0][1])} on ${longDate(series.history[0][0])} to ${rupiah(forecast.last_price)} on ${longDate(forecast.origin_date)}. Forecast ${rupiah(forecast.forecast)} on ${longDate(forecast.target_date)}. Use the arrow keys to read single days.` });
+
+  const rough = (high - low) / 4, power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 5, 10].map((n) => n * power).find((n) => n >= rough);
+  for (let value = Math.ceil(low / step) * step; value <= high; value += step) {
+    svg.append(make("line", { x1: left, x2: width - right, y1: y(value), y2: y(value), stroke: "var(--line)" }),
+      make("text", { x: left - 8, y: y(value) + 4, "text-anchor": "end" }, value.toLocaleString("en-US")));
+  }
+  const months = [];
+  for (let month = new Date(start); month.getTime() < end; month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1))) months.push(month);
+  const every = width < 480 ? 2 : 1;
+  months.slice(1).filter((_, i) => i % every === 0).forEach((month) => svg.append(
+    make("text", { x: x(month.getTime()), y: height - 8, "text-anchor": "middle" }, month.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }))));
+
+  const points = series.history.map(([day, price]) => ({ day, price, x: x(toDate(day).getTime()), y: y(price) }));
+  svg.append(make("path", { d: "M" + points.map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join("L"), fill: "none", stroke: "var(--history)", "stroke-width": 2, "stroke-linejoin": "round" }));
+
+  const at = x(end), last = points[points.length - 1];
+  [...forecast.intervals].sort((a, b) => b.level - a.level).forEach((interval, i) => svg.append(
+    make("rect", { x: at - 6, width: 12, y: y(interval.upper), height: Math.max(y(interval.lower) - y(interval.upper), 2), rx: 4, fill: "var(--forecast)", opacity: i === 0 ? 0.22 : 0.45 })));
+  svg.append(
+    make("line", { x1: last.x, y1: last.y, x2: at, y2: y(forecast.forecast), stroke: "var(--forecast)", "stroke-width": 2, "stroke-dasharray": "4 4" }),
+    make("circle", { cx: at, cy: y(forecast.forecast), r: 5, fill: "var(--forecast)", stroke: "var(--surface)", "stroke-width": 2 }));
+
+  points.push({ day: forecast.target_date, price: forecast.forecast, x: at, y: y(forecast.forecast), isForecast: true });
+  const hair = make("line", { y1: top, y2: height - bottom, stroke: "var(--muted)", visibility: "hidden" });
+  const tip = make("div", { id: "tip", hidden: "" });
+  svg.append(hair);
+  let current = points.length - 1;
+  const show = (i) => {
+    current = Math.max(0, Math.min(points.length - 1, i));
+    const point = points[current];
+    hair.setAttribute("x1", point.x); hair.setAttribute("x2", point.x); hair.setAttribute("visibility", "visible");
+    tip.replaceChildren(make("strong", null, rupiah(point.price)), (point.isForecast ? "Forecast, " : "") + longDate(point.day));
+    tip.hidden = false;
+    tip.style.left = Math.min(Math.max(point.x - tip.offsetWidth / 2, 0), width - tip.offsetWidth) + "px";
+  };
+  const hide = () => { hair.setAttribute("visibility", "hidden"); tip.hidden = true; };
+  svg.addEventListener("pointermove", (event) => {
+    const bounds = svg.getBoundingClientRect();
+    const pointer = (event.clientX - bounds.left) * width / bounds.width;
+    show(points.reduce((best, p, i) => Math.abs(p.x - pointer) < Math.abs(points[best].x - pointer) ? i : best, 0));
+  });
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("focus", () => svg.matches(":focus-visible") && show(current));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", (event) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity }[event.key];
+    if (move) { event.preventDefault(); show(current + move); }
+  });
+  box.replaceChildren(svg, tip);
+
+  document.getElementById("prices").replaceChildren(...[...series.history].reverse().map(([day, price]) =>
+    make("tr", null, make("td", null, longDate(day)), make("td", null, rupiah(price)))));
+}
+
+function showAccuracy(accuracy) {
+  const box = document.getElementById("accuracy");
+  if (!accuracy) return box.replaceChildren();
+  const row = (label, result) => make("tr", null, make("th", { scope: "row" }, label),
+    make("td", null, rupiah(result.model_mae)), make("td", null, rupiah(result.naive_mae)),
+    make("td", null, result.coverage.map((c) => Math.round(c.share * 100) + "%").join(" / ")));
+  const { backtest, live, waiting } = accuracy;
+  const rows = [row(`Backtest ${accuracy.first_origin.slice(0, 4)}–${accuracy.last_origin.slice(0, 4)}, ${count(backtest.forecasts)} forecasts`, backtest)];
+  if (live) rows.push(row(`Logged in advance, ${count(live.forecasts)} forecasts`, live));
+
+  const verdict = accuracy.model === "naive"
+    ? "The served forecast is the naive one, so both errors are equal."
+    : accuracy.significant
+      ? `The served model, ${MODELS[accuracy.model]}, beat the naive forecast in the backtest (p < 0.05, not corrected for multiple comparisons).`
+      : `The served model, ${MODELS[accuracy.model]}, had a smaller error in the backtest, but the difference is not statistically significant.`;
+  const log = live
+    ? `${count(waiting)} more logged forecasts are waiting for their target date.`
+    : waiting
+      ? `${count(waiting)} logged forecasts are waiting for their target date. None can be compared with a published price yet.`
+      : "No forecast for this commodity and horizon has been logged yet.";
+  box.replaceChildren(
+    make("h2", null, "How far off are these forecasts?"),
+    make("p", { class: "muted" }, "Average error over all provinces, next to the error of assuming that the price stays the same."),
+    make("div", { class: "scroll" }, make("table", null,
+      make("thead", null, make("tr", null, ...["", "Model error", "Naive error", "Prices inside " + backtest.coverage.map((c) => Math.round(c.level * 100) + "%").join(" / ") + " interval"]
+        .map((title) => make("th", { scope: "col" }, title)))),
+      make("tbody", null, ...rows))),
+    make("p", { style: "margin:12px 0 0" }, verdict + " " + log));
+}
+
+let index, redraw = () => {};
+async function update() {
+  const { commodity, province, horizon } = Object.fromEntries(new FormData(form));
+  history.replaceState(null, "", "?" + new URLSearchParams({ commodity, province, horizon }));
+  showAccuracy(index.accuracy.find((a) => a.commodity === commodity && a.horizon === Number(horizon)));
+  let series = null;
+  try { series = await load(`${commodity}/${province}.json`); } catch { /* Not every series has recent prices. */ }
+  if (form.commodity.value !== commodity || form.province.value !== province || form.horizon.value !== horizon) return;
+  const forecast = series && series.forecasts.find((f) => f.horizon_days === Number(horizon));
+  if (!forecast) {
+    document.getElementById("forecast").replaceChildren(make("p", { style: "margin:0" }, "There is no recent price for this commodity and province, so there is no forecast."));
+    document.getElementById("chart").replaceChildren();
+    document.getElementById("prices").replaceChildren();
+    redraw = () => {};
+    return;
+  }
+  showForecast(forecast);
+  redraw = () => drawChart(series, forecast);
+  redraw();
+}
+
+async function start() {
+  index = await load("index.json");
+  const fill = (name, options, fallback) => {
+    form[name].replaceChildren(...options.map(([value, text]) => new Option(text, value)));
+    const wanted = new URLSearchParams(location.search).get(name);
+    form[name].value = options.some(([value]) => String(value) === wanted) ? wanted : fallback;
+  };
+  fill("commodity", index.commodities.map((c) => [c.id, c.name]), "cabai_merah_keriting");
+  fill("province", index.provinces.map((p) => [p.id, p.name]), "jawa_timur");
+  // The shortest horizon that still lies ahead, so that old data does not open on a past date.
+  const age = (Date.now() - toDate(index.last_price_date)) / DAY;
+  const ahead = index.horizons.find((h) => h >= 7 && h > age) || index.horizons[index.horizons.length - 1];
+  fill("horizon", index.horizons.map((h) => [h, h === 1 ? "1 day" : h + " days"]), String(ahead));
+  form.addEventListener("change", update);
+  let width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; redraw(); } });
+  await update();
+}
+start().catch(() => document.getElementById("forecast").replaceChildren(
+  make("p", { style: "margin:0" }, "The forecasts could not be loaded. Please try again later.")));
+</script>
+</body>
+</html>

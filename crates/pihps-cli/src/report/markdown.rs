@@ -6,7 +6,7 @@ use std::path::Path;
 use pihps_eval::Evaluation;
 use pihps_eval::evaluation::ModelEvaluation;
 
-use super::{Report, english_name, is_significant_win, percent_change};
+use super::{Report, is_significant_win, percent_change};
 
 const CHART_TEXT: &str = "Error reduction of ridge and gradient boosting relative to naive, \
     by commodity and horizon";
@@ -28,7 +28,7 @@ pub fn summary(report: &Report, reports_dir: &Path, chart: &str, details: &str) 
         row(
             &mut text,
             &[
-                english_name(evaluation.commodity).to_owned(),
+                evaluation.commodity.english_name().to_owned(),
                 evaluation.horizon.days().to_string(),
                 thousands(naive.errors.mae),
                 skills.join(" | "),
@@ -64,7 +64,7 @@ pub fn full_report(report: &Report, chart: &str) -> String {
         .chunk_by(|a, b| a.commodity == b.commodity)
     {
         let commodity = series[0].commodity;
-        let _ = write!(text, "\n## {}\n\n`{commodity}`\n", english_name(commodity));
+        let _ = write!(text, "\n## {}\n\n`{commodity}`\n", commodity.english_name());
         for evaluation in series {
             let _ = write!(
                 text,
